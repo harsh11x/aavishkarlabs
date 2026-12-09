@@ -31,8 +31,8 @@ function Reveal({ children, delay = 0, className = '' }) {
   )
 }
 
-function Logo({ size = 34 }) {
-  return <img className="logo" src="/logo.webp" alt="AAVISHKAR LABS" width={size} height={size} />
+function Logo({ width = 44 }) {
+  return <span className="logo" style={{ width: `${width}px`, height: `${width / 2.44}px` }} aria-hidden="true" />
 }
 
 function Arrow() {
@@ -136,7 +136,7 @@ function Nav() {
     <header className={`nav ${solid ? 'nav--solid' : ''}`}>
       <div className="wrap nav__inner">
         <a className="brand" href="#top">
-          <Logo size={36} />
+          <Logo width={46} />
           <span className="brand__text">
             AAVISHKAR <em>LABS</em>
           </span>
@@ -490,7 +490,7 @@ function Footer() {
       <div className="wrap footer__grid">
         <div className="footer__brand">
           <div className="brand">
-            <Logo size={40} />
+            <Logo width={58} />
             <span className="brand__text">
               AAVISHKAR <em>LABS</em>
             </span>

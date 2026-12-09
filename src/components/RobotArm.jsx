@@ -1,5 +1,5 @@
-import { Canvas, useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 const ACID = '#c6ff3d'
@@ -17,6 +17,22 @@ function Glow({ color = ACID, size = 0.085, intensity = 2.6, ...props }) {
       />
     </mesh>
   )
+}
+
+function CameraRig() {
+  const { camera, size } = useThree()
+  useEffect(() => {
+    const aspect = Math.max(size.width / size.height, 0.35)
+    const fov = (camera.fov * Math.PI) / 180
+    const radius = 2.35
+    const hFov = 2 * Math.atan(Math.tan(fov / 2) * aspect)
+    const dist = Math.max(radius / Math.sin(fov / 2), radius / Math.sin(hFov / 2))
+    const dir = new THREE.Vector3(0.5, 0.34, 0.66).normalize().multiplyScalar(dist)
+    camera.position.set(dir.x, dir.y + 1.62, dir.z)
+    camera.lookAt(0, 1.72, 0)
+    camera.updateProjectionMatrix()
+  }, [camera, size.width, size.height])
+  return null
 }
 
 function Arm() {
@@ -39,7 +55,7 @@ function Arm() {
       rig.current.rotation.y = THREE.MathUtils.lerp(rig.current.rotation.y, px * 0.5, 0.045)
       rig.current.rotation.x = THREE.MathUtils.lerp(rig.current.rotation.x, -py * 0.1, 0.045)
     }
-    if (turret.current) turret.current.rotation.y = Math.sin(t * 0.42) * 0.8 + px * 0.4
+    if (turret.current) turret.current.rotation.y = Math.sin(t * 0.42) * 0.5 + px * 0.25
     if (shoulder.current) shoulder.current.rotation.z = -0.6 + Math.sin(t * 0.55) * 0.24
     if (elbow.current) elbow.current.rotation.z = 1.28 + Math.sin(t * 0.55 + 1.1) * 0.32
     if (wrist.current) wrist.current.rotation.z = -0.78 + Math.sin(t * 0.9 + 0.4) * 0.2
@@ -60,7 +76,7 @@ function Arm() {
       {/* base plate */}
       <mesh position={[0, 0.09, 0]}>
         <cylinderGeometry args={[0.62, 0.74, 0.18, 56]} />
-        <meshStandardMaterial color="#12171b" metalness={0.92} roughness={0.34} />
+        <meshStandardMaterial color="#2a343b" metalness={0.62} roughness={0.42} />
       </mesh>
       <mesh position={[0, 0.2, 0]}>
         <cylinderGeometry args={[0.5, 0.56, 0.05, 56]} />
@@ -94,7 +110,7 @@ function Arm() {
       <group ref={turret} position={[0, 0.23, 0]}>
         <mesh position={[0, 0.16, 0]}>
           <cylinderGeometry args={[0.4, 0.47, 0.32, 44]} />
-          <meshStandardMaterial color="#171d22" metalness={0.95} roughness={0.28} />
+          <meshStandardMaterial color="#333e46" metalness={0.66} roughness={0.36} />
         </mesh>
         <mesh position={[0, 0.16, 0.44]}>
           <boxGeometry args={[0.16, 0.1, 0.06]} />
@@ -106,15 +122,19 @@ function Arm() {
 
           {/* upper arm */}
           <mesh position={[0, 0.72, 0]}>
-            <boxGeometry args={[0.26, 1.44, 0.34]} />
-            <meshStandardMaterial color="#1b2228" metalness={0.9} roughness={0.26} />
+            <boxGeometry args={[0.36, 1.44, 0.46]} />
+            <meshStandardMaterial color="#39454e" metalness={0.62} roughness={0.34} />
           </mesh>
-          <mesh position={[0, 0.72, 0.175]}>
-            <boxGeometry args={[0.05, 1.16, 0.02]} />
+          <mesh position={[0, 0.72, 0.235]}>
+            <boxGeometry args={[0.07, 1.16, 0.02]} />
             <meshStandardMaterial color={ACID} emissive={ACID} emissiveIntensity={1.7} toneMapped={false} />
           </mesh>
-          <mesh position={[0.135, 0.72, 0]}>
-            <boxGeometry args={[0.02, 1.1, 0.12]} />
+          <mesh position={[0.19, 0.72, 0]}>
+            <boxGeometry args={[0.02, 1.1, 0.18]} />
+            <meshStandardMaterial color="#2b363d" metalness={0.9} roughness={0.4} />
+          </mesh>
+          <mesh position={[-0.19, 0.72, 0]}>
+            <boxGeometry args={[0.02, 1.1, 0.18]} />
             <meshStandardMaterial color="#2b363d" metalness={0.9} roughness={0.4} />
           </mesh>
 
@@ -123,11 +143,11 @@ function Arm() {
 
             {/* forearm */}
             <mesh position={[0, 0.6, 0]}>
-              <boxGeometry args={[0.2, 1.2, 0.26]} />
-              <meshStandardMaterial color="#1d252b" metalness={0.9} roughness={0.26} />
+              <boxGeometry args={[0.3, 1.2, 0.36]} />
+              <meshStandardMaterial color="#3d4a53" metalness={0.62} roughness={0.34} />
             </mesh>
-            <mesh position={[0, 0.6, 0.135]}>
-              <boxGeometry args={[0.04, 0.92, 0.02]} />
+            <mesh position={[0, 0.6, 0.185]}>
+              <boxGeometry args={[0.06, 0.92, 0.02]} />
               <meshStandardMaterial color={CYAN} emissive={CYAN} emissiveIntensity={1.5} toneMapped={false} />
             </mesh>
 
@@ -203,23 +223,25 @@ export default function RobotArm() {
   return (
     <Canvas
       dpr={[1, 1.8]}
-      camera={{ position: [4.1, 2.9, 5.1], fov: 34 }}
+      camera={{ position: [4.25, 2.95, 5.35], fov: 34 }}
       gl={{ antialias: true, alpha: true }}
-      onCreated={({ camera }) => camera.lookAt(0, 1.35, 0)}
     >
-      <fog attach="fog" args={['#050607', 7, 15]} />
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[5, 7, 4]} intensity={1.5} color="#dff6ff" />
-      <directionalLight position={[-5, 3, -4]} intensity={0.7} color="#4de1ff" />
-      <pointLight position={[-2.4, 1.6, 2.6]} intensity={26} distance={9} color={ACID} />
-      <pointLight position={[2.6, 2.2, -2.2]} intensity={22} distance={9} color={CYAN} />
+      <CameraRig />
+      <fog attach="fog" args={['#050607', 9, 19]} />
+      <ambientLight intensity={1.1} />
+      <hemisphereLight args={['#cfe9ff', '#0b1114', 0.7]} />
+      <directionalLight position={[5, 7, 4]} intensity={2.4} color="#e6f7ff" />
+      <directionalLight position={[-5, 3, -4]} intensity={1.1} color="#4de1ff" />
+      <directionalLight position={[-2, 4, -6]} intensity={1.4} color={ACID} />
+      <pointLight position={[-2.4, 1.6, 2.6]} intensity={16} distance={9} color={ACID} />
+      <pointLight position={[2.6, 2.2, -2.2]} intensity={18} distance={9} color={CYAN} />
 
       <Arm />
       <Dust />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
         <circleGeometry args={[7, 64]} />
-        <meshStandardMaterial color="#070a0c" metalness={0.7} roughness={0.45} />
+        <meshStandardMaterial color="#0a1013" metalness={0.4} roughness={0.72} />
       </mesh>
       <gridHelper args={[14, 28, '#1d2b31', '#0d1417']} position={[0, 0.001, 0]} />
     </Canvas>

@@ -30,6 +30,7 @@ export default function LineFollower() {
     const ctx = canvas.getContext('2d')
     let raf = 0
     let running = true
+    let painted = false
     let w = 0
     let h = 0
     let pts = []
@@ -86,7 +87,8 @@ export default function LineFollower() {
       raf = requestAnimationFrame(draw)
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
-      if (!running || !pts.length) return
+      if (!pts.length) return
+      if (!running && painted) return
 
       // --- steering: find nearest path point, aim at a look-ahead point ---
       let best = 0
@@ -218,6 +220,7 @@ export default function LineFollower() {
       ctx.fill()
 
       ctx.restore()
+      painted = true
     }
 
     raf = requestAnimationFrame(draw)

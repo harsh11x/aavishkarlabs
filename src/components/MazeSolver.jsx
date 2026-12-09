@@ -93,6 +93,7 @@ export default function MazeSolver() {
     const ctx = canvas.getContext('2d')
     let raf = 0
     let running = true
+    let painted = false
     let w = 0
     let h = 0
     let last = performance.now()
@@ -143,7 +144,8 @@ export default function MazeSolver() {
       raf = requestAnimationFrame(draw)
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
-      if (!running || !maze.length) return
+      if (!maze.length) return
+      if (!running && painted) return
 
       phaseTime += dt
 
@@ -269,6 +271,7 @@ export default function MazeSolver() {
       ctx.arc(cx(bx), cy(by), cell * 0.24, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
+      painted = true
     }
 
     raf = requestAnimationFrame(draw)
