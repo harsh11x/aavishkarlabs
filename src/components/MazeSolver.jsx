@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-const ACID = '#c6ff3d'
-const CYAN = '#4de1ff'
+const ACID = '#f0eee7'
+const CYAN = '#8f8f8f'
 
 const COLS = 19
 const ROWS = 13
@@ -52,7 +52,9 @@ function solve(g) {
   const seen = new Set([key(1, 1)])
   const order = [start]
   const queue = [start]
+  let frontierMax = 1
   while (queue.length) {
+    frontierMax = Math.max(frontierMax, queue.length)
     const [x, y] = queue.shift()
     if (x === goal[0] && y === goal[1]) break
     for (const [dx, dy] of [
@@ -82,11 +84,22 @@ function solve(g) {
     cur = p
   }
   path.reverse()
-  return { order, path, goal }
+  return { order, path, goal, frontierMax }
 }
 
 export default function MazeSolver() {
   const canvasRef = useRef(null)
+  const exploredRef = useRef(null)
+  const phaseRef = useRef(null)
+  const pathRef = useRef(null)
+  const [playing, setPlaying] = useState(true)
+  const [resetKey, setResetKey] = useState(0)
+  const cfg = useRef({ playing: true })
+  const stepRef = useRef(null)
+
+  useEffect(() => {
+    cfg.current.playing = playing
+  }, [playing])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -103,21 +116,45 @@ export default function MazeSolver() {
     let order = []
     let path = []
     let goal = [0, 0]
+    let frontierMax = 0
     let phase = 'explore'
     let progress = 0
     let phaseTime = 0
     let seed = 7
 
-    const reset = () => {
-      seed = (seed * 48271 + 11) % 2147483647
+    const reset = (nextSeed) => {
+      seed = nextSeed !== undefined ? nextSeed : (seed * 48271 + 11) % 2147483647
       maze = makeMaze(seed)
       const res = solve(maze)
       order = res.order
       path = res.path
       goal = res.goal
+      frontierMax = res.frontierMax
       phase = 'explore'
       progress = 0
       phaseTime = 0
+    }
+
+    stepRef.current = () => {
+      if (phase === 'explore') {
+        progress = Math.min(progress + 1, order.length)
+        if (progress >= order.length) {
+          phase = 'solve'
+          phaseTime = 0
+        }
+      } else if (phase === 'solve') {
+        progress = Math.min(progress + 1, path.length)
+        if (progress >= path.length) {
+          phase = 'run'
+          phaseTime = 0
+        }
+      } else if (phase === 'run') {
+        progress = Math.min(progress + 1, path.length + 6)
+        if (progress >= path.length + 6) {
+          phase = 'hold'
+          phaseTime = 0
+        }
+      }
     }
 
     const resize = () => {
@@ -147,30 +184,31 @@ export default function MazeSolver() {
       if (!maze.length) return
       if (!running && painted) return
 
-      phaseTime += dt
-
-      if (phase === 'explore') {
-        progress += dt * 46
-        if (progress >= order.length) {
-          progress = order.length
-          phase = 'solve'
-          phaseTime = 0
+      if (cfg.current.playing) {
+        phaseTime += dt
+        if (phase === 'explore') {
+          progress += dt * 46
+          if (progress >= order.length) {
+            progress = order.length
+            phase = 'solve'
+            phaseTime = 0
+          }
+        } else if (phase === 'solve') {
+          progress += dt * 34
+          if (progress >= path.length) {
+            progress = path.length
+            phase = 'run'
+            phaseTime = 0
+          }
+        } else if (phase === 'run') {
+          progress += dt * 9
+          if (progress >= path.length + 6) {
+            phase = 'hold'
+            phaseTime = 0
+          }
+        } else if (phase === 'hold' && phaseTime > 1.8) {
+          reset()
         }
-      } else if (phase === 'solve') {
-        progress += dt * 34
-        if (progress >= path.length) {
-          progress = path.length
-          phase = 'run'
-          phaseTime = 0
-        }
-      } else if (phase === 'run') {
-        progress += dt * 9
-        if (progress >= path.length + 6) {
-          phase = 'hold'
-          phaseTime = 0
-        }
-      } else if (phase === 'hold' && phaseTime > 1.5) {
-        reset()
       }
 
       const pad = 10
@@ -181,27 +219,40 @@ export default function MazeSolver() {
       const cy = (y) => oy + y * cell + cell / 2
 
       ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = '#06090b'
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.75)
+      bg.addColorStop(0, '#1c1c1c')
+      bg.addColorStop(1, '#0b0b0b')
+      ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
+
+      // floor cells
+      ctx.fillStyle = 'rgba(255,255,255,0.018)'
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (maze[y][x] === 0) {
+            ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2)
+          }
+        }
+      }
 
       // walls
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           if (maze[y][x] !== 1) continue
-          ctx.fillStyle = 'rgba(255,255,255,0.085)'
+          ctx.fillStyle = 'rgba(255,255,255,0.2)'
           ctx.beginPath()
           ctx.roundRect(ox + x * cell + 0.6, oy + y * cell + 0.6, cell - 1.2, cell - 1.2, 1.6)
           ctx.fill()
         }
       }
 
-      // explored cells
+      // explored cells (BFS visit order)
       const shown = Math.floor(progress)
       for (let i = 0; i < Math.min(shown, order.length); i++) {
         const [x, y] = order[i]
-        const a = 0.05 + (i / order.length) * 0.1
-        ctx.fillStyle = `rgba(77,225,255,${a})`
-        ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2)
+        const a = 0.08 + (i / order.length) * 0.2
+        ctx.fillStyle = `rgba(255,255,255,${a})`
+        ctx.fillRect(ox + x * cell + 1.4, oy + y * cell + 1.4, cell - 2.8, cell - 2.8)
       }
 
       // frontier pulse
@@ -209,10 +260,10 @@ export default function MazeSolver() {
         const [fx, fy] = order[shown - 1]
         ctx.save()
         ctx.shadowColor = CYAN
-        ctx.shadowBlur = 16
+        ctx.shadowBlur = 18
         ctx.fillStyle = CYAN
         ctx.beginPath()
-        ctx.arc(cx(fx), cy(fy), cell * 0.22, 0, Math.PI * 2)
+        ctx.arc(cx(fx), cy(fy), cell * 0.24, 0, Math.PI * 2)
         ctx.fill()
         ctx.restore()
       }
@@ -222,9 +273,9 @@ export default function MazeSolver() {
         const count = Math.min(Math.floor(progress), path.length)
         ctx.save()
         ctx.shadowColor = ACID
-        ctx.shadowBlur = 12
+        ctx.shadowBlur = 14
         ctx.strokeStyle = ACID
-        ctx.lineWidth = Math.max(2, cell * 0.16)
+        ctx.lineWidth = Math.max(2, cell * 0.18)
         ctx.lineJoin = 'round'
         ctx.lineCap = 'round'
         ctx.beginPath()
@@ -235,7 +286,7 @@ export default function MazeSolver() {
       }
 
       // start marker
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)'
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'
       ctx.lineWidth = 1.4
       ctx.strokeRect(cx(1) - cell * 0.3, cy(1) - cell * 0.3, cell * 0.6, cell * 0.6)
 
@@ -243,7 +294,7 @@ export default function MazeSolver() {
       const pulse = 0.5 + Math.sin(now / 320) * 0.5
       ctx.save()
       ctx.shadowColor = ACID
-      ctx.shadowBlur = 10 + pulse * 14
+      ctx.shadowBlur = 10 + pulse * 16
       ctx.strokeStyle = ACID
       ctx.lineWidth = 1.6
       ctx.beginPath()
@@ -265,12 +316,25 @@ export default function MazeSolver() {
       }
       ctx.save()
       ctx.shadowColor = ACID
-      ctx.shadowBlur = 20
-      ctx.fillStyle = '#eaffb0'
+      ctx.shadowBlur = 22
+      ctx.fillStyle = '#f0eee7'
       ctx.beginPath()
-      ctx.arc(cx(bx), cy(by), cell * 0.24, 0, Math.PI * 2)
+      ctx.arc(cx(bx), cy(by), cell * 0.25, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
+
+      // telemetry (direct DOM writes)
+      if (exploredRef.current) {
+        exploredRef.current.textContent =
+          phase === 'explore' ? `${Math.min(shown, order.length)} / ${order.length}` : `${order.length} / ${order.length}`
+      }
+      if (phaseRef.current) {
+        phaseRef.current.textContent =
+          phase === 'explore' ? 'BFS FLOOD' : phase === 'solve' ? 'BACKTRACK' : phase === 'run' ? 'DRIVE' : 'SOLVED'
+      }
+      if (pathRef.current) {
+        pathRef.current.textContent = `${path.length} cells · max frontier ${frontierMax}`
+      }
       painted = true
     }
 
@@ -281,7 +345,42 @@ export default function MazeSolver() {
       ro.disconnect()
       io.disconnect()
     }
-  }, [])
+  }, [resetKey])
 
-  return <canvas ref={canvasRef} className="sim-canvas" />
+  return (
+    <div className="sim__body">
+      <div className="sim__canvaswrap">
+        <canvas ref={canvasRef} className="sim-canvas" />
+        <div className="sim__hud">
+          <span>
+            EXPLORED <b ref={exploredRef}>0</b>
+          </span>
+          <span>
+            PHASE <b ref={phaseRef}>BFS FLOOD</b>
+          </span>
+        </div>
+      </div>
+      <div className="sim__controls">
+        <button className="simbtn simbtn--primary" onClick={() => setPlaying((p) => !p)}>
+          {playing ? '❚❚ Pause' : '▶ Run'}
+        </button>
+        <button
+          className="simbtn"
+          disabled={playing}
+          onClick={() => stepRef.current && stepRef.current()}
+        >
+          ⇥ Step
+        </button>
+        <button
+          className="simbtn"
+          onClick={() => {
+            setResetKey((k) => k + 1)
+          }}
+        >
+          ⤫ New maze
+        </button>
+        <span className="sim__pathinfo" ref={pathRef} />
+      </div>
+    </div>
+  )
 }

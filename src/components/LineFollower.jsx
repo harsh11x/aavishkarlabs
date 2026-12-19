@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-const ACID = '#c6ff3d'
-const CYAN = '#4de1ff'
+const ACID = '#f0eee7'
+const CYAN = '#8f8f8f'
 
 function catmull(p0, p1, p2, p3, t) {
   const t2 = t * t
@@ -24,6 +24,16 @@ const CONTROL = [
 
 export default function LineFollower() {
   const canvasRef = useRef(null)
+  const [playing, setPlaying] = useState(true)
+  const [kd, setKd] = useState(0.35)
+  const [speedMul, setSpeedMul] = useState(1)
+  const [resetKey, setResetKey] = useState(0)
+  const [tele, setTele] = useState({ err: 0, steer: 0, speed: 0 })
+
+  const cfg = useRef({ playing: true, kd: 0.35, speedMul: 1 })
+  useEffect(() => {
+    cfg.current = { playing, kd, speedMul }
+  }, [playing, kd, speedMul])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -36,7 +46,9 @@ export default function LineFollower() {
     let pts = []
     let bot = { x: 0, y: 0, a: 0 }
     let trail = []
+    let prevErr = 0
     let last = performance.now()
+    let teleClock = 0
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
 
     const build = () => {
@@ -61,6 +73,7 @@ export default function LineFollower() {
       pts = raw
       bot = { x: pts[0].x, y: pts[0].y, a: Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) }
       trail = []
+      prevErr = 0
     }
 
     const resize = () => {
@@ -85,12 +98,14 @@ export default function LineFollower() {
 
     const draw = (now) => {
       raf = requestAnimationFrame(draw)
-      const dt = Math.min((now - last) / 1000, 0.05)
+      const rawDt = Math.min((now - last) / 1000, 0.05)
       last = now
       if (!pts.length) return
       if (!running && painted) return
 
-      // --- steering: find nearest path point, aim at a look-ahead point ---
+      const dt = cfg.current.playing ? rawDt : 0
+
+      // --- steering: nearest path point -> look-ahead aim -> PD controller ---
       let best = 0
       let bd = Infinity
       for (let i = 0; i < pts.length; i++) {
@@ -108,19 +123,43 @@ export default function LineFollower() {
       let diff = desired - bot.a
       while (diff > Math.PI) diff -= Math.PI * 2
       while (diff < -Math.PI) diff += Math.PI * 2
-      const maxTurn = 3.4 * dt
-      bot.a += Math.max(-maxTurn, Math.min(maxTurn, diff))
 
-      const speed = Math.min(w, h) * 0.34
-      bot.x += Math.cos(bot.a) * speed * dt
-      bot.y += Math.sin(bot.a) * speed * dt
+      if (dt > 0) {
+        const kp = 5.2
+        const deriv = dt > 0 ? (diff - prevErr) / dt : 0
+        prevErr = diff
+        // High D gain damps overshoot. Low D gain lets the bot swing across the line.
+        let rate = kp * diff + cfg.current.kd * deriv
+        const maxRate = 3.6
+        rate = Math.max(-maxRate, Math.min(maxRate, rate))
+        bot.a += rate * dt
 
-      trail.push({ x: bot.x, y: bot.y })
-      if (trail.length > 70) trail.shift()
+        const baseSpeed = Math.min(w, h) * 0.34 * cfg.current.speedMul
+        const turnPenalty = 1 - Math.min(Math.abs(diff) * 0.35, 0.35)
+        const speed = baseSpeed * turnPenalty
+        bot.x += Math.cos(bot.a) * speed * dt
+        bot.y += Math.sin(bot.a) * speed * dt
+
+        trail.push({ x: bot.x, y: bot.y })
+        if (trail.length > 90) trail.shift()
+
+        teleClock += dt
+        if (teleClock > 0.1) {
+          teleClock = 0
+          setTele({
+            err: (diff * 180) / Math.PI,
+            steer: rate,
+            speed: (speed / Math.max(w, h)) * 3.2,
+          })
+        }
+      }
 
       // --- render ---
       ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = '#06090b'
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.75)
+      bg.addColorStop(0, '#1c1c1c')
+      bg.addColorStop(1, '#0b0b0b')
+      ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
 
       // dot grid
@@ -139,18 +178,37 @@ export default function LineFollower() {
       ctx.moveTo(pts[0].x, pts[0].y)
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y)
       ctx.closePath()
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)'
-      ctx.lineWidth = 34
+      ctx.strokeStyle = 'rgba(255,255,255,0.045)'
+      ctx.lineWidth = 40
       ctx.stroke()
-      ctx.strokeStyle = 'rgba(198,255,61,0.16)'
-      ctx.lineWidth = 12
+      ctx.strokeStyle = 'rgba(255,255,255,0.07)'
+      ctx.lineWidth = 22
+      ctx.stroke()
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)'
+      ctx.lineWidth = 10
       ctx.stroke()
       ctx.save()
       ctx.shadowColor = ACID
-      ctx.shadowBlur = 14
+      ctx.shadowBlur = 16
       ctx.strokeStyle = ACID
       ctx.lineWidth = 2.2
       ctx.stroke()
+      ctx.restore()
+
+      // animated direction ticks on the track
+      const tickOffset = (now / 90) % 64
+      ctx.save()
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'
+      ctx.lineWidth = 1.2
+      for (let i = Math.floor(tickOffset); i < pts.length; i += 16) {
+        const p = pts[i % pts.length]
+        const q = pts[(i + 2) % pts.length]
+        const ang = Math.atan2(q.y - p.y, q.x - p.x)
+        ctx.beginPath()
+        ctx.moveTo(p.x + Math.cos(ang) * 3, p.y + Math.sin(ang) * 3)
+        ctx.lineTo(p.x - Math.cos(ang) * 3, p.y - Math.sin(ang) * 3)
+        ctx.stroke()
+      }
       ctx.restore()
 
       // trail
@@ -159,8 +217,8 @@ export default function LineFollower() {
         ctx.beginPath()
         ctx.moveTo(trail[i - 1].x, trail[i - 1].y)
         ctx.lineTo(trail[i].x, trail[i].y)
-        ctx.strokeStyle = `rgba(77,225,255,${a * 0.5})`
-        ctx.lineWidth = 1 + a * 2.4
+        ctx.strokeStyle = `rgba(255,255,255,${a * 0.4})`
+        ctx.lineWidth = 1 + a * 2.6
         ctx.stroke()
       }
 
@@ -171,50 +229,50 @@ export default function LineFollower() {
 
       ctx.save()
       ctx.shadowColor = CYAN
-      ctx.shadowBlur = 26
-      ctx.fillStyle = 'rgba(77,225,255,0.35)'
+      ctx.shadowBlur = 28
+      ctx.fillStyle = 'rgba(255,255,255,0.14)'
       ctx.beginPath()
-      ctx.ellipse(0, 0, 22, 16, 0, 0, Math.PI * 2)
+      ctx.ellipse(0, 0, 23, 17, 0, 0, Math.PI * 2)
       ctx.fill()
       ctx.restore()
 
       // chassis
-      const bw = 30
-      const bh = 20
-      ctx.fillStyle = '#e9f2f4'
+      const bw = 32
+      const bh = 21
+      ctx.fillStyle = '#f0eee7'
       ctx.beginPath()
       ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 5)
       ctx.fill()
-      ctx.fillStyle = '#0a0e11'
+      ctx.fillStyle = '#141414'
       ctx.beginPath()
       ctx.roundRect(-bw / 2 + 3, -bh / 2 + 3, bw - 6, bh - 6, 3)
       ctx.fill()
 
       // wheels
-      ctx.fillStyle = '#1b2429'
+      ctx.fillStyle = '#3a3a3a'
       ctx.fillRect(-bw / 2 + 4, -bh / 2 - 3, 8, 4)
       ctx.fillRect(-bw / 2 + 4, bh / 2 - 1, 8, 4)
       ctx.fillRect(bw / 2 - 12, -bh / 2 - 3, 8, 4)
       ctx.fillRect(bw / 2 - 12, bh / 2 - 1, 8, 4)
 
-      // sensor array
+      // sensor array: 5 IR channels, outer ones off in normal tracking
       for (let i = -2; i <= 2; i++) {
         const on = Math.abs(i) < 2
-        ctx.fillStyle = on ? ACID : 'rgba(198,255,61,0.22)'
+        ctx.fillStyle = on ? ACID : 'rgba(255,255,255,0.25)'
         ctx.beginPath()
         ctx.arc(bw / 2 - 2, i * 4, 1.9, 0, Math.PI * 2)
         ctx.fill()
       }
 
       // headlight beam
-      const grad = ctx.createLinearGradient(bw / 2, 0, bw / 2 + 46, 0)
-      grad.addColorStop(0, 'rgba(198,255,61,0.22)')
-      grad.addColorStop(1, 'rgba(198,255,61,0)')
+      const grad = ctx.createLinearGradient(bw / 2, 0, bw / 2 + 48, 0)
+      grad.addColorStop(0, 'rgba(255,255,255,0.18)')
+      grad.addColorStop(1, 'rgba(255,255,255,0)')
       ctx.fillStyle = grad
       ctx.beginPath()
       ctx.moveTo(bw / 2, -6)
-      ctx.lineTo(bw / 2 + 46, -16)
-      ctx.lineTo(bw / 2 + 46, 16)
+      ctx.lineTo(bw / 2 + 48, -16)
+      ctx.lineTo(bw / 2 + 48, 16)
       ctx.lineTo(bw / 2, 6)
       ctx.closePath()
       ctx.fill()
@@ -230,7 +288,50 @@ export default function LineFollower() {
       ro.disconnect()
       io.disconnect()
     }
-  }, [])
+  }, [resetKey])
 
-  return <canvas ref={canvasRef} className="sim-canvas" />
+  return (
+    <div className="sim__body">
+      <div className="sim__canvaswrap">
+        <canvas ref={canvasRef} className="sim-canvas" />
+        <div className="sim__hud">
+          <span>ERR {tele.err.toFixed(1)}°</span>
+          <span>STEER {tele.steer.toFixed(2)} rad/s</span>
+          <span>{tele.speed.toFixed(2)} m/s</span>
+        </div>
+      </div>
+      <div className="sim__controls">
+        <button className="simbtn simbtn--primary" onClick={() => setPlaying((p) => !p)}>
+          {playing ? '❚❚ Pause' : '▶ Run'}
+        </button>
+        <button className="simbtn" onClick={() => setResetKey((k) => k + 1)}>
+          ↺ Restart
+        </button>
+        <label className="simctl">
+          <span>D gain</span>
+          <input
+            type="range"
+            min="0"
+            max="0.6"
+            step="0.01"
+            value={kd}
+            onChange={(e) => setKd(parseFloat(e.target.value))}
+          />
+          <em>{kd.toFixed(2)}</em>
+        </label>
+        <label className="simctl">
+          <span>Speed</span>
+          <input
+            type="range"
+            min="0.5"
+            max="1.6"
+            step="0.05"
+            value={speedMul}
+            onChange={(e) => setSpeedMul(parseFloat(e.target.value))}
+          />
+          <em>{speedMul.toFixed(2)}×</em>
+        </label>
+      </div>
+    </div>
+  )
 }
