@@ -2174,8 +2174,8 @@ function CameraRig({ activeId }) {
 
   useFrame(({ clock }, delta) => {
     const aspect = size.width / Math.max(size.height, 1)
-    const overviewDist = aspect < 0.9 ? 33 : aspect < 1.05 ? 26.5 : aspect < 1.3 ? 22 : 20.2
-    const focusDist = aspect < 0.85 ? 16 : aspect < 1.25 ? 12 : 9.2
+    const overviewDist = Math.max(21.5, 28.8 / aspect)
+    const focusDist = aspect < 0.9 ? 16 : aspect < 1.25 ? 12 : 9.2
 
     if (activeId && ROOM_CENTERS[activeId]) {
       const [cx, , cz] = ROOM_CENTERS[activeId]

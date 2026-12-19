@@ -1,7 +1,48 @@
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import CampusCutaway from './components/CampusCutaway.jsx'
 import LineFollower from './components/LineFollower.jsx'
 import MazeSolver from './components/MazeSolver.jsx'
+
+/* ---------- routing ---------- */
+
+const PAGES = {
+  '/': 'AAVISHKAR LABS — Robotics, AI, ML & Deep Learning',
+  '/programs': 'Programs — AAVISHKAR LABS',
+  '/curriculum': 'Curriculum — AAVISHKAR LABS',
+  '/builds': 'Student Builds — AAVISHKAR LABS',
+  '/contact': 'Book a Lab Tour — AAVISHKAR LABS',
+}
+
+function currentLocation() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  return { path: PAGES[path] ? path : '/', hash: window.location.hash }
+}
+
+const RouterContext = createContext({ path: '/', hash: '', navigate: () => {} })
+
+function SiteLink({ to, onClick, children, ...props }) {
+  const { navigate } = useContext(RouterContext)
+  const handleClick = (event) => {
+    onClick?.(event)
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.shiftKey
+    ) {
+      return
+    }
+    event.preventDefault()
+    navigate(to)
+  }
+  return (
+    <a href={to} {...props} onClick={handleClick}>
+      {children}
+    </a>
+  )
+}
 
 /* ---------- small helpers ---------- */
 
@@ -275,16 +316,17 @@ const STATS = [
 ]
 
 const NAV = [
-  ['#campus', 'The Floor'],
-  ['#programs', 'Programs'],
-  ['#lab', 'Simulations'],
-  ['#path', 'Curriculum'],
-  ['#builds', 'Builds'],
+  { href: '/#campus', label: 'The Floor', active: (path, hash) => path === '/' && hash !== '#lab' },
+  { href: '/programs', label: 'Programs', active: (path) => path === '/programs' },
+  { href: '/#lab', label: 'Simulations', active: (path, hash) => path === '/' && hash === '#lab' },
+  { href: '/curriculum', label: 'Curriculum', active: (path) => path === '/curriculum' },
+  { href: '/builds', label: 'Builds', active: (path) => path === '/builds' },
 ]
 
 /* ---------- nav ---------- */
 
 function Nav() {
+  const { path, hash } = useContext(RouterContext)
   const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -295,25 +337,41 @@ function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  useEffect(() => {
+    setOpen(false)
+  }, [path])
+
   return (
-    <header className={`nav ${solid ? 'nav--solid' : ''}`}>
+    <header className={`nav ${solid || path !== '/' ? 'nav--solid' : ''}`}>
       <div className="wrap nav__inner">
-        <a className="brand" href="#top" aria-label="Aavishkar Labs home">
+        <SiteLink className="brand" to="/" aria-label="Aavishkar Labs home" onClick={() => setOpen(false)}>
           <Logo width={42} />
           <span className="brand__text">
             AAVISHKAR <em>LABS</em>
           </span>
-        </a>
+        </SiteLink>
         <nav className="nav__links" aria-label="Primary">
-          {NAV.map(([href, label]) => (
-            <a key={href} href={href}>
-              {label}
-            </a>
-          ))}
+          {NAV.map((item) => {
+            const current = item.active(path, hash)
+            return (
+              <SiteLink
+                key={item.href}
+                to={item.href}
+                className={current ? 'is-current' : undefined}
+                aria-current={current ? 'page' : undefined}
+              >
+                {item.label}
+              </SiteLink>
+            )
+          })}
         </nav>
-        <a className="nav__cta" href="#contact">
+        <SiteLink
+          className={`nav__cta ${path === '/contact' ? 'is-current' : ''}`}
+          to="/contact"
+          aria-current={path === '/contact' ? 'page' : undefined}
+        >
           Book a lab tour <Arrow />
-        </a>
+        </SiteLink>
         <button
           className="nav__burger"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -326,14 +384,28 @@ function Nav() {
       </div>
       {open && (
         <div className="nav__mobile">
-          {NAV.map(([href, label]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>
-              {label}
-            </a>
-          ))}
-          <a href="#contact" onClick={() => setOpen(false)}>
+          {NAV.map((item) => {
+            const current = item.active(path, hash)
+            return (
+              <SiteLink
+                key={item.href}
+                to={item.href}
+                className={current ? 'is-current' : undefined}
+                aria-current={current ? 'page' : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </SiteLink>
+            )
+          })}
+          <SiteLink
+            to="/contact"
+            className={path === '/contact' ? 'is-current' : undefined}
+            aria-current={path === '/contact' ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+          >
             Book a lab tour
-          </a>
+          </SiteLink>
         </div>
       )}
     </header>
@@ -375,12 +447,12 @@ function Hero() {
             faces a machine you build, program and prove.
           </p>
           <div className="hero__actions">
-            <a className="btn" href="#campus">
+            <SiteLink className="btn" to="/#campus">
               Walk the floor <Arrow />
-            </a>
-            <a className="textlink" href="#programs">
+            </SiteLink>
+            <SiteLink className="textlink" to="/programs">
               Explore programs <Arrow />
-            </a>
+            </SiteLink>
           </div>
           <dl className="hero__facts">
             <div>
@@ -876,18 +948,18 @@ function Footer() {
         </div>
         <div className="footer__col">
           <h4>Programs</h4>
-          <a href="#programs">AI &amp; Machine Learning</a>
-          <a href="#programs">Deep Learning</a>
-          <a href="#programs">Robotics &amp; Embedded</a>
-          <a href="#programs">Autonomous Systems</a>
+          <SiteLink to="/programs">AI &amp; Machine Learning</SiteLink>
+          <SiteLink to="/programs">Deep Learning</SiteLink>
+          <SiteLink to="/programs">Robotics &amp; Embedded</SiteLink>
+          <SiteLink to="/programs">Autonomous Systems</SiteLink>
         </div>
         <div className="footer__col">
           <h4>Institute</h4>
-          <a href="#campus">The Floor</a>
-          <a href="#lab">Simulations</a>
-          <a href="#path">Curriculum</a>
-          <a href="#builds">Student builds</a>
-          <a href="#contact">Admissions</a>
+          <SiteLink to="/#campus">The Floor</SiteLink>
+          <SiteLink to="/#lab">Simulations</SiteLink>
+          <SiteLink to="/curriculum">Curriculum</SiteLink>
+          <SiteLink to="/builds">Student builds</SiteLink>
+          <SiteLink to="/contact">Admissions</SiteLink>
         </div>
         <div className="footer__col">
           <h4>Contact</h4>
@@ -911,6 +983,47 @@ function Footer() {
 
 export default function App() {
   const [progress, setProgress] = useState(0)
+  const [loc, setLoc] = useState(currentLocation)
+  const [tick, setTick] = useState(0)
+  const { path, hash } = loc
+
+  const navigate = (to) => {
+    const url = new URL(to, window.location.origin)
+    const cleanPath = url.pathname.replace(/\/+$/, '') || '/'
+    const known = Boolean(PAGES[cleanPath])
+    const nextPath = known ? cleanPath : '/'
+    const nextHash = known ? url.hash : ''
+    const nextUrl = `${nextPath}${nextHash}`
+    const currentUrl = `${window.location.pathname.replace(/\/+$/, '') || '/'}${window.location.hash}`
+    if (currentUrl !== nextUrl) {
+      window.history.pushState({}, '', nextUrl)
+    }
+    setLoc({ path: nextPath, hash: nextHash })
+    setTick((t) => t + 1)
+  }
+
+  useEffect(() => {
+    const onPop = () => {
+      setLoc(currentLocation())
+      setTick((t) => t + 1)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  useEffect(() => {
+    document.title = PAGES[path] || PAGES['/']
+  }, [path])
+
+  useLayoutEffect(() => {
+    const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null
+    if (target) {
+      target.scrollIntoView({ behavior: 'instant', block: 'start' })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
+  }, [path, hash, tick])
+
   useEffect(() => {
     const onScroll = () => {
       const h = document.documentElement.scrollHeight - window.innerHeight
@@ -919,25 +1032,47 @@ export default function App() {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [path])
+
+  const router = { path, hash, navigate }
 
   return (
-    <>
+    <RouterContext.Provider value={router}>
       <div className="progress" style={{ width: `${progress}%` }} />
       <Nav />
-      <main>
-        <Hero />
-        <Ticker />
-        <CampusExplorer />
-        <Programs />
-        <Lab />
-        <Path />
-        <Builds />
-        <Numbers />
-        <Quote />
-        <Contact />
+      <main key={path}>
+        {path === '/' && (
+          <>
+            <Hero />
+            <Ticker />
+            <CampusExplorer />
+            <Lab />
+          </>
+        )}
+        {path === '/programs' && (
+          <div className="page">
+            <Programs />
+          </div>
+        )}
+        {path === '/curriculum' && (
+          <div className="page">
+            <Path />
+          </div>
+        )}
+        {path === '/builds' && (
+          <div className="page">
+            <Builds />
+            <Numbers />
+            <Quote />
+          </div>
+        )}
+        {path === '/contact' && (
+          <div className="page">
+            <Contact />
+          </div>
+        )}
       </main>
       <Footer />
-    </>
+    </RouterContext.Provider>
   )
 }
