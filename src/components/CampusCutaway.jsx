@@ -2,16 +2,16 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 
-/* ---------- shell palette stays paper / ink / gray; rooms use real color ---------- */
+/* ---------- burgundy / ivory shell palette; rooms stay inside the same family ---------- */
 
-const PAPER = '#f0eee7'
-const PAPER_BRIGHT = '#f7f5ef'
-const PAPER_DIM = '#e3e0d7'
-const INK = '#141414'
-const GRAPHITE = '#333333'
-const STEEL = '#777777'
-const OUTLINE = '#b9b6ad'
-const SCREEN_BLUE = '#7dd3fc'
+const PAPER = '#790B13'
+const PAPER_BRIGHT = '#8A0F18'
+const PAPER_DIM = '#650910'
+const INK = '#FFF0DC'
+const GRAPHITE = '#EFD6BF'
+const STEEL = '#D8B7A4'
+const OUTLINE = '#B98A7F'
+const SCREEN_BLUE = '#E3A98A'
 
 const ROOM_W = 4.15
 const ROOM_D = 3.45
@@ -28,17 +28,17 @@ const ROOM_META = {
   '04': { title: 'Drive Arena', kind: 'Lab' },
 }
 
-const SHIRTS = ['#d94b3d', '#2d6cdf', '#f0b43c', '#2f9d73', '#8358c7', '#ef7d3a', '#e9e4d8', '#1f3a5f', '#cf5b87', '#229b94', '#3559a8', '#b84a3f']
+const SHIRTS = ['#8A0F18', '#B5654F', '#D08B6C', '#E3A98A', '#6B0910', '#C97A5E', '#FFF0DC', '#5A070D', '#A5524C', '#D8A98E', '#7E121B', '#E8C2A6']
 const HAIRS = ['#17120f', '#2b1c14', '#4a2e1d', '#6d4b2a', '#b48a4e', '#8a5a36', '#8f8f8f', '#d4bf94']
 const SKINS = ['#f4d4b8', '#e7b48b', '#c98f63', '#a86d43', '#7b4f31', '#f0c9a6', '#d59b70', '#5f3c24']
-const PANTS = ['#2f4668', '#1f2937', '#4a4f57', '#7a644b', '#3b5f86', '#3f5d7d', '#b7a58a']
-const CHAIR_COLORS = ['#2d6cdf', '#2a9d8f', '#e07a2e', '#7c5cc4', '#d94b3d', '#3b82c4']
+const PANTS = ['#3B050A', '#4A0A10', '#2B0408', '#56070C', '#5C0D14', '#38060B', '#7E4544']
+const CHAIR_COLORS = ['#B5654F', '#790B13', '#C97A5E', '#8E3A3F', '#D08B6C', '#6B0910']
 
 const ROOM_STYLE = {
-  '01': { floor: 'wood', back: '#d9dfe6', side: '#c5ced8', low: '#8f9ba8', trim: '#2f4a68' },
-  '02': { floor: 'lab', back: '#c7d3d9', side: '#b0c0c8', low: '#7c8f99', trim: '#35586e' },
-  '03': { floor: 'classroomTile', back: '#dedbea', side: '#cbc7df', low: '#8d88a6', trim: '#4c4472' },
-  '04': { floor: 'arenaFloor', back: '#c5d3ca', side: '#adc0b5', low: '#7a9083', trim: '#355a48' },
+  '01': { floor: 'wood', back: '#8A0F18', side: '#7E0D15', low: '#650910', trim: '#FFF0DC' },
+  '02': { floor: 'lab', back: '#6E0A11', side: '#85101A', low: '#5C080E', trim: '#FFF0DC' },
+  '03': { floor: 'classroomTile', back: '#8E1620', side: '#7F121B', low: '#680B12', trim: '#FFF0DC' },
+  '04': { floor: 'arenaFloor', back: '#7A141C', side: '#6D1017', low: '#57090F', trim: '#FFF0DC' },
 }
 
 /* ---------- generated textures ---------- */
@@ -76,10 +76,14 @@ function frame(ctx, w, h, bg, fg) {
 }
 
 function getBoardTexture(kind) {
+  // These boards draw ivory on a deep maroon panel, or deep burgundy on an ivory card.
+  const PAPER = '#FFF0DC'
+  const INK = '#3A060B'
+  const STEEL = '#9A4A45'
   return makeTexture(`board:${kind}`, 720, 320, (ctx, w, h) => {
     if (kind === 'arm') {
-      frame(ctx, w, h, '#161616', PAPER)
-      ctx.strokeStyle = 'rgba(240,238,231,.09)'
+      frame(ctx, w, h, '#2E0408', PAPER)
+      ctx.strokeStyle = 'rgba(255,240,220,.09)'
       ctx.lineWidth = 1
       for (let x = 36; x < w - 20; x += 36) {
         ctx.beginPath()
@@ -128,7 +132,7 @@ function getBoardTexture(kind) {
         [505, 134, 7],
       ]
       joints.forEach(([x, y, r]) => {
-        ctx.fillStyle = '#161616'
+        ctx.fillStyle = '#2E0408'
         ctx.beginPath()
         ctx.arc(x, y, r, 0, Math.PI * 2)
         ctx.fill()
@@ -173,7 +177,7 @@ function getBoardTexture(kind) {
     }
 
     if (kind === 'neural') {
-      frame(ctx, w, h, '#151515', PAPER)
+      frame(ctx, w, h, '#2E0408', PAPER)
       ctx.fillStyle = PAPER
       mono(ctx, 19, 600)
       ctx.fillText('ROOM 03 / NEURAL NETWORKS', 36, 50)
@@ -195,7 +199,7 @@ function getBoardTexture(kind) {
         pts[l].forEach(([x1, y1], a) => {
           pts[l + 1].forEach(([x2, y2], b) => {
             const strong = (l === 0 && a === 1 && b === 2) || (l === 1 && a === 2 && b === 1) || (l === 2 && a === 1 && b === 0)
-            ctx.strokeStyle = strong ? 'rgba(240,238,231,.9)' : 'rgba(240,238,231,.22)'
+            ctx.strokeStyle = strong ? 'rgba(255,240,220,.9)' : 'rgba(255,240,220,.22)'
             ctx.lineWidth = strong ? 3 : 1.4
             ctx.beginPath()
             ctx.moveTo(x1, y1)
@@ -208,7 +212,7 @@ function getBoardTexture(kind) {
       pts.forEach((layer, l) => {
         layer.forEach(([x, y], n) => {
           const lit = (l === 0 && n === 1) || (l === 1 && n === 2) || (l === 2 && n === 1) || (l === 3 && n === 0)
-          ctx.fillStyle = lit ? PAPER : '#151515'
+          ctx.fillStyle = lit ? PAPER : '#2E0408'
           ctx.strokeStyle = PAPER
           ctx.lineWidth = 3
           ctx.beginPath()
@@ -233,7 +237,7 @@ function getBoardTexture(kind) {
     }
 
     if (kind === 'tools') {
-      frame(ctx, w, h, '#ece9e1', INK)
+      frame(ctx, w, h, '#FFF0DC', INK)
       ctx.fillStyle = INK
       mono(ctx, 19, 600)
       ctx.fillText('ROOM 02 / BUILD BAY', 36, 50)
@@ -247,7 +251,7 @@ function getBoardTexture(kind) {
       ctx.beginPath()
       ctx.roundRect(64, 122, 252, 112, 12)
       ctx.stroke()
-      ctx.fillStyle = 'rgba(20,20,20,.06)'
+      ctx.fillStyle = 'rgba(46,4,9,.06)'
       ctx.fill()
 
       // wheels
@@ -326,7 +330,7 @@ function getBoardTexture(kind) {
     }
 
     // slam board
-    frame(ctx, w, h, '#ece9e1', INK)
+    frame(ctx, w, h, '#FFF0DC', INK)
     ctx.fillStyle = INK
     mono(ctx, 19, 600)
     ctx.fillText('ROOM 04 / DRIVE ARENA', 36, 50)
@@ -339,7 +343,7 @@ function getBoardTexture(kind) {
     const cell = 26
     const cols = 12
     const rows = 6
-    ctx.strokeStyle = 'rgba(20,20,20,.22)'
+    ctx.strokeStyle = 'rgba(46,4,9,.22)'
     ctx.lineWidth = 1.2
     for (let c = 0; c <= cols; c++) {
       ctx.beginPath()
@@ -429,7 +433,7 @@ function getArenaTexture() {
   return makeTexture('arena', 720, 480, (ctx, w, h) => {
     ctx.fillStyle = PAPER
     ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = 'rgba(20,20,20,.1)'
+    ctx.strokeStyle = 'rgba(46,4,9,.1)'
     ctx.lineWidth = 1.5
     for (let x = 0; x <= w; x += 40) {
       ctx.beginPath()
@@ -483,9 +487,9 @@ function getArenaTexture() {
 
 function getFloorTexture() {
   return makeTexture('floor', 640, 532, (ctx, w, h) => {
-    ctx.fillStyle = '#efede5'
+    ctx.fillStyle = '#5C0810'
     ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = 'rgba(20,20,20,.075)'
+    ctx.strokeStyle = 'rgba(46,4,9,.075)'
     ctx.lineWidth = 1.4
     const step = 53.2
     for (let x = 0; x <= w; x += step) {
@@ -504,16 +508,17 @@ function getFloorTexture() {
 }
 
 function getPlateTexture(id) {
+  const STEEL = '#9A4A45'
   return makeTexture(`plate:${id}`, 640, 96, (ctx, w, h) => {
     ctx.fillStyle = INK
     ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = 'rgba(240,238,231,.45)'
+    ctx.strokeStyle = 'rgba(121,11,19,.45)'
     ctx.lineWidth = 2
     ctx.strokeRect(4, 4, w - 8, h - 8)
     ctx.fillStyle = PAPER
     heading(ctx, 48)
     ctx.fillText(id, 24, 65)
-    ctx.fillStyle = 'rgba(240,238,231,.35)'
+    ctx.fillStyle = 'rgba(121,11,19,.35)'
     ctx.fillRect(94, 24, 2, 48)
     ctx.fillStyle = PAPER
     mono(ctx, 23, 600)
@@ -527,6 +532,7 @@ function getPlateTexture(id) {
 }
 
 function getBaseTexture() {
+  const STEEL = '#9A4A45'
   return makeTexture('base', 1024, 64, (ctx, w, h) => {
     ctx.fillStyle = INK
     ctx.fillRect(0, 0, w, h)
@@ -558,12 +564,12 @@ function getSmartBoardTexture(kind) {
   return makeTexture(`smart:${kind}`, 720, 320, (ctx, w, h) => {
     if (kind === 'arm') {
       const bg = ctx.createLinearGradient(0, 0, w, h)
-      bg.addColorStop(0, '#0b2545')
-      bg.addColorStop(1, '#134273')
+      bg.addColorStop(0, '#3B050A')
+      bg.addColorStop(1, '#5A0810')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
 
-      ctx.strokeStyle = 'rgba(125,211,252,.14)'
+      ctx.strokeStyle = 'rgba(255,240,220,.10)'
       ctx.lineWidth = 1
       for (let x = 32; x < w; x += 36) {
         ctx.beginPath()
@@ -578,44 +584,44 @@ function getSmartBoardTexture(kind) {
         ctx.stroke()
       }
 
-      ctx.fillStyle = 'rgba(4,16,32,.45)'
+      ctx.fillStyle = 'rgba(43,4,8,.5)'
       ctx.fillRect(0, 0, w, 82)
-      ctx.fillStyle = '#38bdf8'
+      ctx.fillStyle = '#D08B6C'
       ctx.beginPath()
       ctx.roundRect(28, 22, 38, 38, 9)
       ctx.fill()
-      ctx.fillStyle = '#06263f'
+      ctx.fillStyle = '#3B050A'
       heading(ctx, 27)
       ctx.fillText('01', 36, 52)
-      ctx.fillStyle = '#e0f2fe'
+      ctx.fillStyle = '#FFF0DC'
       mono(ctx, 19, 600)
       ctx.fillText('SMART BOARD / ROOM 01', 80, 41)
-      ctx.fillStyle = '#7dd3fc'
+      ctx.fillStyle = '#E3A98A'
       mono(ctx, 13, 500)
       ctx.fillText('ROBOT KINEMATICS — LIVE LESSON', 80, 63)
-      statusPill(ctx, 610, 27, 'LIVE', '#16a34a', '#f0fdf4', '#bbf7d0')
+      statusPill(ctx, 610, 27, 'LIVE', '#6B0910', '#FFF0DC', '#FFF0DC')
 
       // robot arm drawing
       ctx.lineCap = 'round'
-      ctx.strokeStyle = '#fb923c'
+      ctx.strokeStyle = '#E3A98A'
       ctx.lineWidth = 16
       ctx.beginPath()
       ctx.moveTo(180, 238)
       ctx.lineTo(276, 138)
       ctx.stroke()
-      ctx.strokeStyle = '#facc15'
+      ctx.strokeStyle = '#F3DDC8'
       ctx.lineWidth = 14
       ctx.beginPath()
       ctx.moveTo(276, 138)
       ctx.lineTo(432, 186)
       ctx.stroke()
-      ctx.strokeStyle = '#38bdf8'
+      ctx.strokeStyle = '#D08B6C'
       ctx.lineWidth = 8
       ctx.beginPath()
       ctx.moveTo(432, 186)
       ctx.lineTo(512, 134)
       ctx.stroke()
-      ctx.strokeStyle = '#e2e8f0'
+      ctx.strokeStyle = '#F3DDC8'
       ctx.lineWidth = 5
       ctx.beginPath()
       ctx.moveTo(512, 134)
@@ -625,13 +631,13 @@ function getSmartBoardTexture(kind) {
       ctx.stroke()
 
       const joints = [
-        [180, 238, 15, '#fb923c'],
-        [276, 138, 12, '#facc15'],
-        [432, 186, 11, '#38bdf8'],
-        [512, 134, 8, '#e2e8f0'],
+        [180, 238, 15, '#E3A98A'],
+        [276, 138, 12, '#F3DDC8'],
+        [432, 186, 11, '#D08B6C'],
+        [512, 134, 8, '#F3DDC8'],
       ]
       joints.forEach(([x, y, r, c]) => {
-        ctx.fillStyle = '#f8fafc'
+        ctx.fillStyle = '#FFF0DC'
         ctx.beginPath()
         ctx.arc(x, y, r, 0, Math.PI * 2)
         ctx.fill()
@@ -640,13 +646,13 @@ function getSmartBoardTexture(kind) {
         ctx.arc(x, y, r * 0.5, 0, Math.PI * 2)
         ctx.fill()
       })
-      ctx.fillStyle = '#0b2545'
+      ctx.fillStyle = '#3B050A'
       ctx.beginPath()
       ctx.roundRect(160, 248, 88, 20, 5)
       ctx.fill()
 
       ctx.setLineDash([5, 6])
-      ctx.strokeStyle = '#7dd3fc'
+      ctx.strokeStyle = '#E3A98A'
       ctx.lineWidth = 2
       ctx.beginPath()
       ctx.arc(180, 238, 68, -1.55, -0.55)
@@ -656,19 +662,19 @@ function getSmartBoardTexture(kind) {
       ctx.stroke()
       ctx.setLineDash([])
 
-      ctx.fillStyle = '#f0f9ff'
+      ctx.fillStyle = '#FFF0DC'
       mono(ctx, 17, 600)
       ctx.fillText('θ₁', 198, 190)
       ctx.fillText('θ₂', 320, 160)
 
       const chips = [
-        ['JOINT 1', '42°', '#fb923c'],
-        ['JOINT 2', '118°', '#facc15'],
-        ['REACH', '0.4 mm', '#38bdf8'],
+        ['JOINT 1', '42°', '#E3A98A'],
+        ['JOINT 2', '118°', '#F3DDC8'],
+        ['REACH', '0.4 mm', '#D08B6C'],
       ]
       chips.forEach(([label, value, color], i) => {
         const y = 104 + i * 58
-        ctx.fillStyle = 'rgba(4,16,32,.52)'
+        ctx.fillStyle = 'rgba(43,4,8,.55)'
         ctx.beginPath()
         ctx.roundRect(568, y, 128, 48, 10)
         ctx.fill()
@@ -676,19 +682,19 @@ function getSmartBoardTexture(kind) {
         ctx.beginPath()
         ctx.roundRect(580, y + 12, 5, 24, 2)
         ctx.fill()
-        ctx.fillStyle = '#94a3b8'
+        ctx.fillStyle = '#D8B7A4'
         mono(ctx, 10, 500)
         ctx.fillText(label, 596, y + 18)
-        ctx.fillStyle = '#f0f9ff'
+        ctx.fillStyle = '#FFF0DC'
         mono(ctx, 18, 600)
         ctx.fillText(value, 596, y + 38)
       })
 
-      ctx.fillStyle = 'rgba(4,16,32,.58)'
+      ctx.fillStyle = 'rgba(43,4,8,.6)'
       ctx.beginPath()
       ctx.roundRect(28, 274, 466, 32, 8)
       ctx.fill()
-      ctx.fillStyle = '#bae6fd'
+      ctx.fillStyle = '#F3DDC8'
       mono(ctx, 15, 500)
       ctx.fillText('x = L₁ cos θ₁ + L₂ cos(θ₁ + θ₂)', 40, 295)
       return
@@ -696,12 +702,12 @@ function getSmartBoardTexture(kind) {
 
     if (kind === 'neural') {
       const bg = ctx.createLinearGradient(0, 0, w, h)
-      bg.addColorStop(0, '#f8fbff')
-      bg.addColorStop(1, '#e5eefb')
+      bg.addColorStop(0, '#FFF0DC')
+      bg.addColorStop(1, '#F3DDC8')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
 
-      ctx.strokeStyle = 'rgba(37,99,235,.07)'
+      ctx.strokeStyle = 'rgba(121,11,19,.08)'
       ctx.lineWidth = 1
       for (let x = 24; x < w; x += 32) {
         ctx.beginPath()
@@ -716,24 +722,24 @@ function getSmartBoardTexture(kind) {
         ctx.stroke()
       }
 
-      ctx.fillStyle = 'rgba(255,255,255,.86)'
+      ctx.fillStyle = 'rgba(255,240,220,.86)'
       ctx.fillRect(0, 0, w, 82)
-      ctx.fillStyle = '#bfdbfe'
+      ctx.fillStyle = '#E3A98A'
       ctx.fillRect(0, 81, w, 2)
-      ctx.fillStyle = '#2563eb'
+      ctx.fillStyle = '#A5524C'
       ctx.beginPath()
       ctx.roundRect(28, 22, 38, 38, 9)
       ctx.fill()
-      ctx.fillStyle = '#ffffff'
+      ctx.fillStyle = '#FFF0DC'
       heading(ctx, 27)
       ctx.fillText('03', 36, 52)
-      ctx.fillStyle = '#0f172a'
+      ctx.fillStyle = '#2B0408'
       mono(ctx, 19, 600)
       ctx.fillText('SMART BOARD / ROOM 03', 80, 41)
-      ctx.fillStyle = '#475569'
+      ctx.fillStyle = '#7E4544'
       mono(ctx, 13, 500)
       ctx.fillText('NEURAL NETWORKS — BACKPROP LAB', 80, 63)
-      statusPill(ctx, 610, 27, 'LIVE', '#dcfce7', '#166534', '#16a34a')
+      statusPill(ctx, 610, 27, 'LIVE', '#F3DDC8', '#6B0910', '#6B0910')
 
       const layers = [3, 5, 4, 2]
       const xs = [112, 276, 438, 590]
@@ -743,7 +749,7 @@ function getSmartBoardTexture(kind) {
         const startY = midY - ((count - 1) * gap) / 2
         return Array.from({ length: count }, (_, ni) => [xs[li], startY + ni * gap])
       })
-      const layerColors = ['#2563eb', '#7c3aed', '#f97316']
+      const layerColors = ['#A5524C', '#8E3A3F', '#A5524C']
 
       for (let l = 0; l < pts.length - 1; l++) {
         pts[l].forEach(([x1, y1], a) => {
@@ -765,7 +771,7 @@ function getSmartBoardTexture(kind) {
       ctx.globalAlpha = 1
 
       pts.forEach((layer, l) => {
-        const nodeColors = l === 0 ? ['#2563eb', '#0ea5e9', '#2563eb'] : l === 1 ? ['#7c3aed', '#f97316', '#16a34a', '#ec4899', '#7c3aed'] : l === 2 ? ['#f97316', '#2563eb', '#16a34a', '#ec4899'] : ['#16a34a', '#dc2626']
+        const nodeColors = l === 0 ? ['#A5524C', '#C97A5E', '#A5524C'] : l === 1 ? ['#8E3A3F', '#A5524C', '#6B0910', '#E3A98A', '#8E3A3F'] : l === 2 ? ['#A5524C', '#A5524C', '#6B0910', '#E3A98A'] : ['#6B0910', '#8E2A2E']
         layer.forEach(([x, y], n) => {
           const lit =
             (l === 0 && n === 1) ||
@@ -773,13 +779,13 @@ function getSmartBoardTexture(kind) {
             (l === 2 && n === 1) ||
             (l === 3 && n === 0)
           if (lit) {
-            ctx.fillStyle = 'rgba(37,99,235,.14)'
+            ctx.fillStyle = 'rgba(121,11,19,.14)'
             ctx.beginPath()
             ctx.arc(x, y, 18, 0, Math.PI * 2)
             ctx.fill()
           }
           ctx.fillStyle = nodeColors[n % nodeColors.length]
-          ctx.strokeStyle = '#ffffff'
+          ctx.strokeStyle = '#FFF0DC'
           ctx.lineWidth = 2.5
           ctx.beginPath()
           ctx.arc(x, y, lit ? 11.5 : 10, 0, Math.PI * 2)
@@ -788,29 +794,29 @@ function getSmartBoardTexture(kind) {
         })
       })
 
-      ctx.fillStyle = '#475569'
+      ctx.fillStyle = '#7E4544'
       mono(ctx, 11, 500)
       ;['INPUT', 'HIDDEN', 'HIDDEN', 'OUTPUT'].forEach((label, i) => {
         ctx.fillText(label, xs[i] - 20, 270)
       })
-      ctx.fillStyle = '#1d4ed8'
+      ctx.fillStyle = '#790B13'
       mono(ctx, 18, 600)
       ctx.fillText('a = f(Wx + b)', 36, 298)
-      ctx.fillStyle = '#16a34a'
+      ctx.fillStyle = '#6B0910'
       ctx.beginPath()
       ctx.roundRect(556, 278, 134, 28, 14)
       ctx.fill()
-      ctx.fillStyle = '#f0fdf4'
+      ctx.fillStyle = '#FFF0DC'
       mono(ctx, 13, 600)
       ctx.fillText('LOSS 0.041', 590, 297)
       return
     }
 
     if (kind === 'tools') {
-      ctx.fillStyle = '#ecd9b8'
+      ctx.fillStyle = '#F0D3BA'
       ctx.fillRect(0, 0, w, h)
       // pegboard holes
-      ctx.fillStyle = 'rgba(118,82,42,.22)'
+      ctx.fillStyle = 'rgba(121,11,19,.18)'
       for (let x = 22; x < w; x += 26) {
         for (let y = 94; y < h; y += 26) {
           ctx.beginPath()
@@ -818,109 +824,109 @@ function getSmartBoardTexture(kind) {
           ctx.fill()
         }
       }
-      ctx.fillStyle = '#fbf7ef'
+      ctx.fillStyle = '#FFF0DC'
       ctx.fillRect(0, 0, w, 74)
-      ctx.fillStyle = '#c9b48f'
+      ctx.fillStyle = '#D8A98E'
       ctx.fillRect(0, 73, w, 2)
-      ctx.fillStyle = '#2f6fd6'
+      ctx.fillStyle = '#790B13'
       ctx.beginPath()
       ctx.roundRect(28, 18, 38, 38, 9)
       ctx.fill()
-      ctx.fillStyle = '#ffffff'
+      ctx.fillStyle = '#FFF0DC'
       heading(ctx, 27)
       ctx.fillText('02', 36, 48)
-      ctx.fillStyle = '#1f2937'
+      ctx.fillStyle = '#3A060B'
       mono(ctx, 19, 600)
       ctx.fillText('WORK ORDER / ROOM 02', 80, 37)
-      ctx.fillStyle = '#6b7280'
+      ctx.fillStyle = '#9A4A45'
       mono(ctx, 13, 500)
       ctx.fillText('BUILD BAY — SOLDER / WIRE / TEST', 80, 59)
-      ctx.fillStyle = '#f97316'
+      ctx.fillStyle = '#A5524C'
       ctx.beginPath()
       ctx.roundRect(604, 21, 88, 28, 14)
       ctx.fill()
-      ctx.fillStyle = '#fff7ed'
+      ctx.fillStyle = '#FFF0DC'
       mono(ctx, 11, 600)
       ctx.fillText('BUILD ON', 622, 39)
 
       // wiring card
-      ctx.fillStyle = '#fbfaf6'
-      ctx.strokeStyle = '#c9b99d'
+      ctx.fillStyle = '#FFF0DC'
+      ctx.strokeStyle = '#D8A98E'
       ctx.lineWidth = 2
       ctx.beginPath()
       ctx.roundRect(38, 96, 326, 190, 10)
       ctx.fill()
       ctx.stroke()
-      ctx.fillStyle = '#475569'
+      ctx.fillStyle = '#7E4544'
       mono(ctx, 12, 600)
       ctx.fillText('ROVER WIRING / REV C', 56, 120)
 
       // chassis
-      ctx.strokeStyle = '#2563eb'
+      ctx.strokeStyle = '#A5524C'
       ctx.lineWidth = 4
       ctx.beginPath()
       ctx.roundRect(74, 150, 178, 82, 10)
       ctx.stroke()
-      ctx.fillStyle = 'rgba(37,99,235,.08)'
+      ctx.fillStyle = 'rgba(121,11,19,.08)'
       ctx.fill()
       ;[92, 234].forEach((x) => {
         ;[154, 228].forEach((y) => {
-          ctx.fillStyle = '#1f2937'
+          ctx.fillStyle = '#3A060B'
           ctx.beginPath()
           ctx.arc(x, y, 11, 0, Math.PI * 2)
           ctx.fill()
-          ctx.fillStyle = '#cbd5e1'
+          ctx.fillStyle = '#EAD0BB'
           ctx.beginPath()
           ctx.arc(x, y, 4, 0, Math.PI * 2)
           ctx.fill()
         })
       })
-      ctx.fillStyle = '#f97316'
+      ctx.fillStyle = '#A5524C'
       ctx.beginPath()
       ctx.roundRect(132, 166, 60, 16, 4)
       ctx.fill()
-      ctx.fillStyle = '#fbbf24'
+      ctx.fillStyle = '#E3A98A'
       for (let i = 0; i < 5; i++) {
         ctx.beginPath()
         ctx.arc(141 + i * 10, 174, 2.4, 0, Math.PI * 2)
         ctx.fill()
       }
       // pcb + wires
-      ctx.fillStyle = '#16a34a'
+      ctx.fillStyle = '#6B0910'
       ctx.beginPath()
       ctx.roundRect(168, 196, 62, 28, 4)
       ctx.fill()
-      ctx.fillStyle = '#0f172a'
+      ctx.fillStyle = '#2B0408'
       ctx.fillRect(188, 202, 22, 16)
-      ctx.strokeStyle = '#f59e0b'
+      ctx.strokeStyle = '#C97A5E'
       ctx.lineWidth = 3
       ctx.beginPath()
       ctx.moveTo(166, 204)
       ctx.bezierCurveTo(146, 194, 142, 218, 126, 214)
       ctx.stroke()
-      ctx.strokeStyle = '#dc2626'
+      ctx.strokeStyle = '#8E2A2E'
       ctx.beginPath()
       ctx.moveTo(230, 212)
       ctx.bezierCurveTo(252, 204, 262, 222, 284, 214)
       ctx.stroke()
-      ctx.fillStyle = '#475569'
+      ctx.fillStyle = '#7E4544'
       mono(ctx, 11, 500)
       ctx.fillText('5V', 282, 206)
       ctx.fillText('PWM', 282, 228)
       ctx.fillText('□ FLASH   ■ PASS', 56, 268)
 
       // screwdriver
-      ctx.fillStyle = '#2563eb'
+      ctx.fillStyle = '#A5524C'
       ctx.beginPath()
       ctx.roundRect(402, 108, 78, 26, 10)
       ctx.fill()
-      ctx.fillStyle = '#94a3b8'
+      ctx.fillStyle = '#D8B7A4'
       ctx.fillRect(480, 117, 80, 8)
-      ctx.fillStyle = '#334155'
+      ctx.fillStyle = '#4A0A10'
       ctx.fillRect(560, 114, 16, 14)
 
       // pliers
-      ctx.strokeStyle = '#dc2626'
+      ctx.strokeStyle = '#8E2A2E'
       ctx.lineWidth = 13
       ctx.lineCap = 'round'
       ctx.beginPath()
@@ -929,7 +935,7 @@ function getSmartBoardTexture(kind) {
       ctx.moveTo(650, 158)
       ctx.lineTo(686, 206)
       ctx.stroke()
-      ctx.strokeStyle = '#334155'
+      ctx.strokeStyle = '#4A0A10'
       ctx.lineWidth = 10
       ctx.beginPath()
       ctx.moveTo(643, 158)
@@ -937,38 +943,38 @@ function getSmartBoardTexture(kind) {
       ctx.moveTo(647, 158)
       ctx.lineTo(672, 112)
       ctx.stroke()
-      ctx.fillStyle = '#f8fafc'
+      ctx.fillStyle = '#FFF0DC'
       ctx.beginPath()
       ctx.arc(645, 159, 7, 0, Math.PI * 2)
       ctx.fill()
 
       // multimeter
-      ctx.fillStyle = '#eab308'
+      ctx.fillStyle = '#D08B6C'
       ctx.beginPath()
       ctx.roundRect(430, 162, 126, 106, 10)
       ctx.fill()
-      ctx.fillStyle = '#1f2937'
+      ctx.fillStyle = '#3A060B'
       ctx.beginPath()
       ctx.roundRect(442, 174, 102, 46, 5)
       ctx.fill()
-      ctx.fillStyle = '#86efac'
+      ctx.fillStyle = '#FFF0DC'
       mono(ctx, 20, 600)
       ctx.fillText('12.6V', 460, 204)
-      ctx.fillStyle = '#dc2626'
+      ctx.fillStyle = '#8E2A2E'
       ctx.beginPath()
       ctx.arc(456, 242, 8, 0, Math.PI * 2)
       ctx.fill()
-      ctx.fillStyle = '#1f2937'
+      ctx.fillStyle = '#3A060B'
       ctx.beginPath()
       ctx.arc(486, 242, 8, 0, Math.PI * 2)
       ctx.fill()
-      ctx.fillStyle = '#475569'
+      ctx.fillStyle = '#7E4544'
       mono(ctx, 10, 500)
       ctx.fillText('V / Ω', 522, 246)
-      ctx.fillStyle = '#334155'
+      ctx.fillStyle = '#4A0A10'
       mono(ctx, 12, 600)
       ctx.fillText('TORQUE 0.6 N·m', 568, 198)
-      ctx.fillStyle = '#6b7280'
+      ctx.fillStyle = '#9A4A45'
       mono(ctx, 11, 500)
       ctx.fillText('SOLDER 320°C', 568, 220)
       return
@@ -976,31 +982,31 @@ function getSmartBoardTexture(kind) {
 
     // slam smart board
     const bg = ctx.createLinearGradient(0, 0, w, h)
-    bg.addColorStop(0, '#f7fbff')
-    bg.addColorStop(1, '#e7f1fb')
+    bg.addColorStop(0, '#FFF0DC')
+    bg.addColorStop(1, '#F3DDC8')
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = 'rgba(255,255,255,.86)'
+    ctx.fillStyle = 'rgba(255,240,220,.86)'
     ctx.fillRect(0, 0, w, 82)
-    ctx.fillStyle = '#bfdbfe'
+    ctx.fillStyle = '#E3A98A'
     ctx.fillRect(0, 81, w, 2)
-    ctx.fillStyle = '#2563eb'
+    ctx.fillStyle = '#A5524C'
     ctx.beginPath()
     ctx.roundRect(28, 22, 38, 38, 9)
     ctx.fill()
-    ctx.fillStyle = '#ffffff'
+    ctx.fillStyle = '#FFF0DC'
     heading(ctx, 27)
     ctx.fillText('04', 36, 52)
-    ctx.fillStyle = '#0f172a'
+    ctx.fillStyle = '#2B0408'
     mono(ctx, 19, 600)
     ctx.fillText('SMART BOARD / ROOM 04', 80, 41)
-    ctx.fillStyle = '#475569'
+    ctx.fillStyle = '#7E4544'
     mono(ctx, 13, 500)
     ctx.fillText('DRIVE ARENA — MAP + LOCALISE', 80, 63)
-    statusPill(ctx, 610, 27, 'LIVE', '#dcfce7', '#166534', '#16a34a')
+    statusPill(ctx, 610, 27, 'LIVE', '#F3DDC8', '#6B0910', '#6B0910')
 
-    ctx.fillStyle = '#ffffff'
-    ctx.strokeStyle = '#bfdbfe'
+    ctx.fillStyle = '#FFF0DC'
+    ctx.strokeStyle = '#E3A98A'
     ctx.lineWidth = 2
     ctx.beginPath()
     ctx.roundRect(36, 97, 386, 195, 10)
@@ -1012,7 +1018,7 @@ function getSmartBoardTexture(kind) {
     const cell = 26
     const cols = 12
     const rows = 6
-    ctx.strokeStyle = 'rgba(51,65,85,.24)'
+    ctx.strokeStyle = 'rgba(121,11,19,.22)'
     ctx.lineWidth = 1.2
     for (let c = 0; c <= cols; c++) {
       ctx.beginPath()
@@ -1039,13 +1045,13 @@ function getSmartBoardTexture(kind) {
       [4, 4],
     ]
     blocks.forEach(([c, r], i) => {
-      ctx.fillStyle = i % 3 === 0 ? '#f97316' : i % 3 === 1 ? '#fb923c' : '#f59e0b'
+      ctx.fillStyle = i % 3 === 0 ? '#A5524C' : i % 3 === 1 ? '#E3A98A' : '#C97A5E'
       ctx.beginPath()
       ctx.roundRect(gx + c * cell + 3, gy + r * cell + 3, cell - 6, cell - 6, 3)
       ctx.fill()
     })
 
-    ctx.strokeStyle = '#2563eb'
+    ctx.strokeStyle = '#A5524C'
     ctx.lineWidth = 4
     ctx.setLineDash([7, 5])
     ctx.beginPath()
@@ -1068,55 +1074,55 @@ function getSmartBoardTexture(kind) {
     ctx.stroke()
     ctx.setLineDash([])
 
-    ctx.fillStyle = '#16a34a'
+    ctx.fillStyle = '#6B0910'
     ctx.beginPath()
     ctx.arc(gx + cell / 2, gy + 3.5 * cell, 7, 0, Math.PI * 2)
     ctx.fill()
-    ctx.strokeStyle = '#dc2626'
+    ctx.strokeStyle = '#8E2A2E'
     ctx.lineWidth = 3.5
     ctx.beginPath()
     ctx.arc(gx + 11.5 * cell, gy + 1.5 * cell, 8.5, 0, Math.PI * 2)
     ctx.stroke()
-    ctx.fillStyle = '#dc2626'
+    ctx.fillStyle = '#8E2A2E'
     ctx.beginPath()
     ctx.arc(gx + 11.5 * cell, gy + 1.5 * cell, 2.5, 0, Math.PI * 2)
     ctx.fill()
 
     const cards = [
-      ['LAP TIME', '00:08.42', '#1d4ed8'],
-      ['PLANNER', 'BFS', '#15803d'],
+      ['LAP TIME', '00:08.42', '#790B13'],
+      ['PLANNER', 'BFS', '#6B0910'],
     ]
     cards.forEach(([label, value, color], i) => {
       const x = 442 + i * 138
-      ctx.fillStyle = '#ffffff'
-      ctx.strokeStyle = '#bfdbfe'
+      ctx.fillStyle = '#FFF0DC'
+      ctx.strokeStyle = '#E3A98A'
       ctx.lineWidth = 2
       ctx.beginPath()
       ctx.roundRect(x, 104, 126, 68, 10)
       ctx.fill()
       ctx.stroke()
-      ctx.fillStyle = '#64748b'
+      ctx.fillStyle = '#9A4A45'
       mono(ctx, 10, 500)
       ctx.fillText(label, x + 12, 126)
       ctx.fillStyle = color
       mono(ctx, 22, 600)
       ctx.fillText(value, x + 12, 154)
     })
-    ctx.fillStyle = '#0f172a'
+    ctx.fillStyle = '#2B0408'
     ctx.beginPath()
     ctx.roundRect(442, 188, 264, 82, 10)
     ctx.fill()
-    ctx.fillStyle = '#7dd3fc'
+    ctx.fillStyle = '#E3A98A'
     mono(ctx, 12, 500)
     ctx.fillText('SENSOR FUSION', 458, 214)
-    ctx.fillStyle = '#f8fafc'
+    ctx.fillStyle = '#FFF0DC'
     mono(ctx, 15, 600)
     ctx.fillText('LIDAR + IMU + WHEEL ODOM', 458, 240)
-    ctx.fillStyle = '#fb923c'
+    ctx.fillStyle = '#E3A98A'
     ctx.beginPath()
     ctx.arc(464, 256, 4, 0, Math.PI * 2)
     ctx.fill()
-    ctx.fillStyle = '#94a3b8'
+    ctx.fillStyle = '#D8B7A4'
     mono(ctx, 11, 500)
     ctx.fillText('MAP → PLAN → DRIVE → REPEAT', 476, 260)
   })
@@ -1124,9 +1130,9 @@ function getSmartBoardTexture(kind) {
 
 function getTrackArenaTexture() {
   return makeTexture('arena:v2', 720, 480, (ctx, w, h) => {
-    ctx.fillStyle = '#2f3942'
+    ctx.fillStyle = '#3B050A'
     ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = 'rgba(255,255,255,.07)'
+    ctx.strokeStyle = 'rgba(255,240,220,.07)'
     ctx.lineWidth = 1.4
     for (let x = 0; x <= w; x += 40) {
       ctx.beginPath()
@@ -1142,31 +1148,31 @@ function getTrackArenaTexture() {
     }
 
     // colored arena markers
-    ctx.fillStyle = '#f97316'
+    ctx.fillStyle = '#A5524C'
     ctx.beginPath()
     ctx.roundRect(64, 84, 22, 46, 4)
     ctx.fill()
-    ctx.fillStyle = '#f8fafc'
+    ctx.fillStyle = '#FFF0DC'
     ctx.beginPath()
     ctx.roundRect(64, 103, 22, 8, 2)
     ctx.fill()
-    ctx.fillStyle = '#eab308'
+    ctx.fillStyle = '#D08B6C'
     ctx.beginPath()
     ctx.roundRect(634, 348, 24, 44, 4)
     ctx.fill()
-    ctx.fillStyle = '#e2e8f0'
+    ctx.fillStyle = '#F3DDC8'
     ctx.beginPath()
     ctx.roundRect(634, 362, 24, 8, 2)
     ctx.fill()
 
     // outer track line
-    ctx.strokeStyle = '#f1f5f9'
+    ctx.strokeStyle = '#FFF0DC'
     ctx.lineWidth = 28
     ctx.beginPath()
     ctx.ellipse(w / 2, h / 2 + 12, 258, 144, 0, 0, Math.PI * 2)
     ctx.stroke()
     // center guide line
-    ctx.strokeStyle = '#22c55e'
+    ctx.strokeStyle = '#E3A98A'
     ctx.lineWidth = 6
     ctx.setLineDash([18, 18])
     ctx.beginPath()
@@ -1177,36 +1183,36 @@ function getTrackArenaTexture() {
     // start / finish chequer
     for (let r = 0; r < 6; r++) {
       for (let c = 0; c < 2; c++) {
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#f8fafc' : '#0f172a'
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#FFF0DC' : '#2B0408'
         ctx.fillRect(94 + c * 11, 228 + r * 9, 11, 9)
       }
     }
 
     // border + corner blocks
-    ctx.strokeStyle = '#f1f5f9'
+    ctx.strokeStyle = '#FFF0DC'
     ctx.lineWidth = 6
     ctx.strokeRect(18, 18, w - 36, h - 36)
-    ctx.fillStyle = '#f97316'
+    ctx.fillStyle = '#A5524C'
     ctx.fillRect(18, 18, 58, 10)
     ctx.fillRect(w - 76, h - 28, 58, 10)
-    ctx.fillStyle = '#38bdf8'
+    ctx.fillStyle = '#D08B6C'
     ctx.fillRect(w - 76, 18, 58, 10)
     ctx.fillRect(18, h - 28, 58, 10)
 
-    ctx.fillStyle = '#f8fafc'
+    ctx.fillStyle = '#FFF0DC'
     mono(ctx, 20, 600)
     ctx.fillText('DRIVE ARENA / A-04', 46, 68)
-    ctx.fillStyle = '#7dd3fc'
+    ctx.fillStyle = '#E3A98A'
     mono(ctx, 14, 500)
     ctx.fillText('AUTONOMY LOOP / LIVE', 462, 68)
-    ctx.fillStyle = '#22c55e'
+    ctx.fillStyle = '#E3A98A'
     ctx.beginPath()
     ctx.arc(432, 62, 5, 0, Math.PI * 2)
     ctx.fill()
-    ctx.fillStyle = '#e2e8f0'
+    ctx.fillStyle = '#F3DDC8'
     mono(ctx, 14, 600)
     ctx.fillText('START', 186, 430)
-    ctx.fillStyle = '#fb923c'
+    ctx.fillStyle = '#E3A98A'
     mono(ctx, 13, 500)
     ctx.fillText('NO REMOTE', 468, 430)
   })
@@ -1215,15 +1221,15 @@ function getTrackArenaTexture() {
 function getRoomFloorTexture(kind) {
   return makeTexture(`roomfloor:${kind}`, 640, 532, (ctx, w, h) => {
     if (kind === 'wood') {
-      ctx.fillStyle = '#d8b17c'
+      ctx.fillStyle = '#8A3630'
       ctx.fillRect(0, 0, w, h)
       const plankH = 53.2
-      const tones = ['#d2a773', '#dcb982', '#d6ae79', '#e0bd87', '#cfaa76', '#d9b47f']
+      const tones = ['#8E3A34', '#96423B', '#8A3630', '#9E4A42', '#85322D', '#923D37']
       for (let r = 0; r < 10; r++) {
         const y = r * plankH
         ctx.fillStyle = tones[r % tones.length]
         ctx.fillRect(0, y, w, plankH)
-        ctx.strokeStyle = 'rgba(104,68,36,.28)'
+        ctx.strokeStyle = 'rgba(46,4,9,.38)'
         ctx.lineWidth = 1.6
         ctx.beginPath()
         ctx.moveTo(0, y)
@@ -1236,7 +1242,7 @@ function getRoomFloorTexture(kind) {
           ctx.lineTo(x, y + plankH)
           ctx.stroke()
         }
-        ctx.strokeStyle = 'rgba(104,68,36,.11)'
+        ctx.strokeStyle = 'rgba(46,4,9,.16)'
         ctx.lineWidth = 1
         for (let g = 0; g < 3; g++) {
           ctx.beginPath()
@@ -1252,11 +1258,11 @@ function getRoomFloorTexture(kind) {
       const step = 53.2
       for (let r = 0; r < 10; r++) {
         for (let c = 0; c < 12; c++) {
-          ctx.fillStyle = (r + c) % 2 === 0 ? '#e6ebef' : '#d9e1e8'
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#85101A' : '#7A0D15'
           ctx.fillRect(c * step, r * step, step, step)
         }
       }
-      ctx.strokeStyle = 'rgba(100,116,139,.32)'
+      ctx.strokeStyle = 'rgba(46,4,9,.35)'
       ctx.lineWidth = 1.6
       for (let x = 0; x <= w; x += step) {
         ctx.beginPath()
@@ -1274,9 +1280,9 @@ function getRoomFloorTexture(kind) {
     }
 
     if (kind === 'lab') {
-      ctx.fillStyle = '#c8d0d5'
+      ctx.fillStyle = '#6B0D14'
       ctx.fillRect(0, 0, w, h)
-      ctx.strokeStyle = 'rgba(71,85,105,.26)'
+      ctx.strokeStyle = 'rgba(46,4,9,.35)'
       ctx.lineWidth = 2
       const step = 106.4
       for (let x = 0; x <= w; x += step) {
@@ -1292,9 +1298,9 @@ function getRoomFloorTexture(kind) {
         ctx.stroke()
       }
       // safety line
-      ctx.fillStyle = '#f2b233'
+      ctx.fillStyle = '#E3A98A'
       ctx.fillRect(0, 478, w, 10)
-      ctx.fillStyle = 'rgba(60,72,82,.14)'
+      ctx.fillStyle = 'rgba(46,4,9,.18)'
       for (let i = 0; i < 26; i++) {
         const x = (i * 97) % w
         const y = (i * 61) % h
@@ -1306,9 +1312,9 @@ function getRoomFloorTexture(kind) {
     }
 
     // arena floor
-    ctx.fillStyle = '#aebbc2'
+    ctx.fillStyle = '#5C0910'
     ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = 'rgba(51,65,85,.24)'
+    ctx.strokeStyle = 'rgba(121,11,19,.22)'
     ctx.lineWidth = 1.6
     const step = 53.2
     for (let x = 0; x <= w; x += step) {
@@ -1349,8 +1355,8 @@ function Person({
   position,
   rotation = 0,
   seated = false,
-  shirt = '#2d6cdf',
-  pants = '#2f4668',
+  shirt = '#B5654F',
+  pants = '#3B050A',
   hair = '#2b1c14',
   skin = '#e7b48b',
   arm = 'down',
@@ -1415,11 +1421,11 @@ function Person({
           <group position={[0, torsoY + 0.015, -0.31]} rotation={[0.85, 0, 0]}>
             <mesh>
               <boxGeometry args={[0.34, 0.024, 0.23]} />
-              <meshStandardMaterial color="#1f2937" roughness={0.6} />
+              <meshStandardMaterial color="#3A060B" roughness={0.6} />
             </mesh>
             <mesh position={[0, 0.016, 0]}>
               <planeGeometry args={[0.28, 0.18]} />
-              <meshBasicMaterial color="#7dd3fc" toneMapped={false} />
+              <meshBasicMaterial color="#E3A98A" toneMapped={false} />
             </mesh>
           </group>
         )}
@@ -1428,7 +1434,7 @@ function Person({
   )
 }
 
-function Seat({ position, color = '#2d6cdf' }) {
+function Seat({ position, color = '#B5654F' }) {
   return (
     <group position={position}>
       <mesh position={[0, 0.29, 0.02]}>
@@ -1441,23 +1447,23 @@ function Seat({ position, color = '#2d6cdf' }) {
       </mesh>
       <mesh position={[0, 0.15, 0.02]}>
         <cylinderGeometry args={[0.025, 0.025, 0.28, 8]} />
-        <meshStandardMaterial color="#3b4652" roughness={0.65} metalness={0.2} />
+        <meshStandardMaterial color="#4A0A10" roughness={0.65} metalness={0.2} />
       </mesh>
     </group>
   )
 }
 
-function Laptop({ position, rotation = 0, screen = '#7dd3fc' }) {
+function Laptop({ position, rotation = 0, screen = '#E3A98A' }) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
       <mesh position={[0, 0.012, 0]}>
         <boxGeometry args={[0.3, 0.018, 0.21]} />
-        <meshStandardMaterial color="#cbd2da" roughness={0.5} metalness={0.25} />
+        <meshStandardMaterial color="#EAD0BB" roughness={0.5} metalness={0.25} />
       </mesh>
       <group position={[0, 0.125, 0.088]} rotation={[-0.24, 0, 0]}>
         <mesh>
           <boxGeometry args={[0.3, 0.21, 0.016]} />
-          <meshStandardMaterial color="#334155" roughness={0.5} />
+          <meshStandardMaterial color="#4A0A10" roughness={0.5} />
         </mesh>
         <mesh position={[0, 0, 0.011]}>
           <planeGeometry args={[0.26, 0.17]} />
@@ -1468,7 +1474,7 @@ function Laptop({ position, rotation = 0, screen = '#7dd3fc' }) {
   )
 }
 
-function Desk({ position, width = 0.84, depth = 0.38, laptops = [], paper = true, top = '#d9b17f', leg = '#3b4652', screen = '#7dd3fc' }) {
+function Desk({ position, width = 0.84, depth = 0.38, laptops = [], paper = true, top = '#A5524C', leg = '#4A0A10', screen = '#E3A98A' }) {
   return (
     <group position={position}>
       <mesh position={[0, 0.43, 0]}>
@@ -1484,7 +1490,7 @@ function Desk({ position, width = 0.84, depth = 0.38, laptops = [], paper = true
       {paper && laptops.length === 0 && (
         <mesh position={[0, 0.457, 0.02]} rotation={[0, 0.08, 0]}>
           <boxGeometry args={[0.25, 0.014, 0.17]} />
-          <meshStandardMaterial color="#f8fafc" roughness={0.95} />
+          <meshStandardMaterial color="#FFF0DC" roughness={0.95} />
         </mesh>
       )}
       {laptops.map((x) => (
@@ -1500,7 +1506,7 @@ function Board({ kind, position, size }) {
     <group position={position}>
       <mesh position={[0, 0, -0.015]}>
         <boxGeometry args={[size[0] + 0.08, size[1] + 0.08, 0.035]} />
-        <meshStandardMaterial color="#1f2937" roughness={0.5} metalness={0.25} />
+        <meshStandardMaterial color="#3A060B" roughness={0.5} metalness={0.25} />
       </mesh>
       <mesh position={[0, 0, 0.012]}>
         <planeGeometry args={size} />
@@ -1508,7 +1514,7 @@ function Board({ kind, position, size }) {
       </mesh>
       <mesh position={[0, -size[1] / 2 - 0.062, 0.015]}>
         <boxGeometry args={[size[0] * 0.96, 0.024, 0.055]} />
-        <meshStandardMaterial color="#64748b" roughness={0.45} metalness={0.35} />
+        <meshStandardMaterial color="#9A4A45" roughness={0.45} metalness={0.35} />
       </mesh>
     </group>
   )
@@ -1532,42 +1538,42 @@ function BenchArm({ position, phase = 0 }) {
     <group position={position} scale={0.72}>
       <mesh position={[0, 0.06, 0]}>
         <cylinderGeometry args={[0.17, 0.21, 0.12, 20]} />
-        <meshStandardMaterial color="#334155" roughness={0.5} metalness={0.35} />
+        <meshStandardMaterial color="#4A0A10" roughness={0.5} metalness={0.35} />
       </mesh>
       <mesh position={[0, 0.125, 0]}>
         <cylinderGeometry args={[0.15, 0.17, 0.02, 20]} />
-        <meshStandardMaterial color="#cbd5e1" roughness={0.4} metalness={0.45} />
+        <meshStandardMaterial color="#EAD0BB" roughness={0.4} metalness={0.45} />
       </mesh>
       <group ref={base} position={[0, 0.13, 0]}>
         <mesh position={[0, 0.12, 0]}>
           <cylinderGeometry args={[0.09, 0.115, 0.24, 18]} />
-          <meshStandardMaterial color="#475569" roughness={0.48} metalness={0.35} />
+          <meshStandardMaterial color="#7E4544" roughness={0.48} metalness={0.35} />
         </mesh>
         <group ref={upper} position={[0, 0.24, 0]}>
           <mesh position={[0, 0.28, 0]}>
             <boxGeometry args={[0.11, 0.56, 0.13]} />
-            <meshStandardMaterial color="#f47b20" roughness={0.45} metalness={0.15} />
+            <meshStandardMaterial color="#C97A5E" roughness={0.45} metalness={0.15} />
           </mesh>
           <mesh position={[0, 0.56, 0]}>
             <sphereGeometry args={[0.075, 16, 14]} />
-            <meshStandardMaterial color="#1f2937" roughness={0.45} metalness={0.35} />
+            <meshStandardMaterial color="#3A060B" roughness={0.45} metalness={0.35} />
           </mesh>
           <group ref={fore} position={[0, 0.56, 0]}>
             <mesh position={[0, 0.24, 0]}>
               <boxGeometry args={[0.09, 0.48, 0.11]} />
-              <meshStandardMaterial color="#fbbf24" roughness={0.45} metalness={0.15} />
+              <meshStandardMaterial color="#E3A98A" roughness={0.45} metalness={0.15} />
             </mesh>
             <mesh position={[0, 0.51, 0]}>
               <boxGeometry args={[0.16, 0.075, 0.12]} />
-              <meshStandardMaterial color="#cbd5e1" roughness={0.4} metalness={0.4} />
+              <meshStandardMaterial color="#EAD0BB" roughness={0.4} metalness={0.4} />
             </mesh>
             <mesh position={[-0.07, 0.59, 0]}>
               <boxGeometry args={[0.026, 0.15, 0.055]} />
-              <meshStandardMaterial color="#334155" roughness={0.5} metalness={0.3} />
+              <meshStandardMaterial color="#4A0A10" roughness={0.5} metalness={0.3} />
             </mesh>
             <mesh position={[0.07, 0.59, 0]}>
               <boxGeometry args={[0.026, 0.15, 0.055]} />
-              <meshStandardMaterial color="#334155" roughness={0.5} metalness={0.3} />
+              <meshStandardMaterial color="#4A0A10" roughness={0.5} metalness={0.3} />
             </mesh>
           </group>
         </group>
@@ -1576,7 +1582,7 @@ function BenchArm({ position, phase = 0 }) {
   )
 }
 
-function SmallRover({ position, color = '#2563eb', top = '#f8fafc', accent = '#f97316', ahead = true, scale = 1 }) {
+function SmallRover({ position, color = '#A5524C', top = '#FFF0DC', accent = '#A5524C', ahead = true, scale = 1 }) {
   return (
     <group position={position} rotation={[0, ahead ? 0.35 : -0.4, 0]} scale={scale}>
       <mesh position={[0, 0.09, 0]}>
@@ -1599,7 +1605,7 @@ function SmallRover({ position, color = '#2563eb', top = '#f8fafc', accent = '#f
         [-0.09, 0.09].map((z) => (
           <mesh key={`${x}-${z}`} position={[x, 0.055, z]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.062, 0.062, 0.045, 14]} />
-            <meshStandardMaterial color="#1f2937" roughness={0.75} />
+            <meshStandardMaterial color="#3A060B" roughness={0.75} />
           </mesh>
         ))
       )}
@@ -1607,7 +1613,7 @@ function SmallRover({ position, color = '#2563eb', top = '#f8fafc', accent = '#f
   )
 }
 
-function TrackRover({ center, rx, rz, speed = 0.55, phase = 0, pulse = false, scale = 1, bodyColor = '#ef4444', topColor = '#f8fafc', sensorColor = '#f59e0b', ringColor = '#38bdf8' }) {
+function TrackRover({ center, rx, rz, speed = 0.55, phase = 0, pulse = false, scale = 1, bodyColor = '#A5524C', topColor = '#FFF0DC', sensorColor = '#C97A5E', ringColor = '#D08B6C' }) {
   const group = useRef()
   const ringRef = useRef()
   const ringMat = useRef()
@@ -1649,7 +1655,7 @@ function TrackRover({ center, rx, rz, speed = 0.55, phase = 0, pulse = false, sc
         [-0.065, 0.065].map((z) => (
           <mesh key={`${x}-${z}`} position={[x, 0.06, z]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.058, 0.058, 0.04, 12]} />
-            <meshStandardMaterial color="#1f2937" roughness={0.8} />
+            <meshStandardMaterial color="#3A060B" roughness={0.8} />
           </mesh>
         ))
       )}
@@ -1669,16 +1675,16 @@ function NetSculpture({ position }) {
     [[-0.06, 0.36], [0, 0.56], [0.06, 0.76]],
     [[-0.17, 0.5], [0.17, 0.62]],
   ]
-  const colors = ['#2563eb', '#f97316', '#16a34a', '#8b5cf6', '#ec4899', '#0ea5e9']
+  const colors = ['#A5524C', '#A5524C', '#6B0910', '#B5654F', '#E3A98A', '#C97A5E']
   return (
     <group position={position}>
       <mesh position={[0, 0.36, 0]}>
         <cylinderGeometry args={[0.17, 0.21, 0.72, 20]} />
-        <meshStandardMaterial color="#1e3a5f" roughness={0.6} />
+        <meshStandardMaterial color="#3B050A" roughness={0.6} />
       </mesh>
       <mesh position={[0, 0.73, 0]}>
         <cylinderGeometry args={[0.24, 0.24, 0.04, 20]} />
-        <meshStandardMaterial color="#cbd5e1" roughness={0.5} metalness={0.3} />
+        <meshStandardMaterial color="#EAD0BB" roughness={0.5} metalness={0.3} />
       </mesh>
       {layers.map((layer, li) =>
         layer.map(([z, y], ni) => (
@@ -1696,7 +1702,7 @@ function NetSculpture({ position }) {
               a={[(li - 1) * 0.21, y1 + 0.36, z1]}
               b={[li * 0.21, y2 + 0.36, z2]}
               radius={0.007}
-              color="#94a3b8"
+              color="#D8B7A4"
             />
           ))
         )
@@ -1710,11 +1716,11 @@ function Plant({ position, scale = 1 }) {
     <group position={position} scale={scale}>
       <mesh position={[0, 0.14, 0]}>
         <cylinderGeometry args={[0.13, 0.1, 0.28, 16]} />
-        <meshStandardMaterial color="#c26b45" roughness={0.85} />
+        <meshStandardMaterial color="#8E3A34" roughness={0.85} />
       </mesh>
       <mesh position={[0, 0.3, 0]}>
         <cylinderGeometry args={[0.14, 0.14, 0.04, 16]} />
-        <meshStandardMaterial color="#a95738" roughness={0.8} />
+        <meshStandardMaterial color="#6B0910" roughness={0.8} />
       </mesh>
       {[
         [0, 0.58, 0, 0.18],
@@ -1724,7 +1730,7 @@ function Plant({ position, scale = 1 }) {
       ].map(([x, y, z, s], i) => (
         <mesh key={i} position={[x, y, z]} rotation={[i * 0.3, i, i * 0.4]}>
           <sphereGeometry args={[s, 12, 10]} />
-          <meshStandardMaterial color={i % 2 === 0 ? '#2f9e5b' : '#3fb36b'} roughness={0.85} />
+          <meshStandardMaterial color={i % 2 === 0 ? '#A5524C' : '#C97A5E'} roughness={0.85} />
         </mesh>
       ))}
     </group>
@@ -1736,15 +1742,15 @@ function Cone({ position, scale = 1 }) {
     <group position={position} scale={scale}>
       <mesh position={[0, 0.02, 0]}>
         <boxGeometry args={[0.16, 0.03, 0.16]} />
-        <meshStandardMaterial color="#f97316" roughness={0.75} />
+        <meshStandardMaterial color="#A5524C" roughness={0.75} />
       </mesh>
       <mesh position={[0, 0.1, 0]}>
         <coneGeometry args={[0.06, 0.16, 14]} />
-        <meshStandardMaterial color="#fb7a1a" roughness={0.7} />
+        <meshStandardMaterial color="#E3A98A" roughness={0.7} />
       </mesh>
       <mesh position={[0, 0.095, 0]}>
         <cylinderGeometry args={[0.041, 0.047, 0.035, 14]} />
-        <meshStandardMaterial color="#f8fafc" roughness={0.8} />
+        <meshStandardMaterial color="#FFF0DC" roughness={0.8} />
       </mesh>
     </group>
   )
@@ -1756,7 +1762,7 @@ function RoomShell({ id, active, onSelect, children }) {
   const center = ROOM_CENTERS[id]
   const plate = getPlateTexture(id)
   const style = ROOM_STYLE[id]
-  const border = active ? INK : '#8d8a82'
+  const border = active ? INK : '#B07A6A'
 
   return (
     <group
@@ -1859,7 +1865,7 @@ function LectureRoom(props) {
     <RoomShell {...props}>
       <Board kind="arm" position={[-0.05, 0.99, -1.655]} size={[2.02, 0.82]} />
       <Plant position={[1.84, 0, -1.42]} scale={0.82} />
-      <Person position={[-1.43, 0, -0.9]} arm="point" shirt="#2563eb" pants="#b7a58a" hair="#2b1c14" skin="#c98f63" phase={0.4} />
+      <Person position={[-1.43, 0, -0.9]} arm="point" shirt="#A5524C" pants="#b7a58a" hair="#2b1c14" skin="#c98f63" phase={0.4} />
       {pupils.map((p) => {
         const dz = p.z + 0.34
         const idx = p.index
@@ -1868,10 +1874,10 @@ function LectureRoom(props) {
             <Desk
               position={[p.x, 0, p.z]}
               width={0.84}
-              top="#d9b17f"
-              leg="#3d4753"
+              top="#A5524C"
+              leg="#4A0A10"
               laptops={p.r === 1 && p.c === 1 ? [0] : []}
-              screen="#7dd3fc"
+              screen="#E3A98A"
             />
             <Seat position={[p.x, 0, dz]} color={CHAIR_COLORS[(idx + 1) % CHAIR_COLORS.length]} />
             <Person
@@ -1891,27 +1897,27 @@ function LectureRoom(props) {
       <group position={[1.46, 0, -1.0]}>
         <mesh position={[0, 0.43, 0]}>
           <boxGeometry args={[0.62, 0.04, 0.36]} />
-          <meshStandardMaterial color="#c99a60" roughness={0.8} />
+          <meshStandardMaterial color="#B5654F" roughness={0.8} />
         </mesh>
         {[-0.24, 0.24].map((x) => (
           <mesh key={x} position={[x, 0.21, 0]}>
             <boxGeometry args={[0.04, 0.42, 0.3]} />
-            <meshStandardMaterial color="#3b4652" roughness={0.75} />
+            <meshStandardMaterial color="#4A0A10" roughness={0.75} />
           </mesh>
         ))}
         {[
-          ['#2563eb', 0.485, -0.13, 0.28, 0.05, 0.1],
-          ['#f97316', 0.535, -0.1, 0.24, 0.045, -0.03],
-          ['#16a34a', 0.578, -0.09, 0.2, 0.04, -0.1],
-        ].map(([c, y, x, lw, lh, rot]) => (
-          <mesh key={c} position={[x, y, 0.01]} rotation={[0, rot, 0]}>
+          ['#A5524C', 0.485, -0.13, 0.28, 0.05, 0.1],
+          ['#A5524C', 0.535, -0.1, 0.24, 0.045, -0.03],
+          ['#6B0910', 0.578, -0.09, 0.2, 0.04, -0.1],
+        ].map(([c, y, x, lw, lh, rot], i) => (
+          <mesh key={i} position={[x, y, 0.01]} rotation={[0, rot, 0]}>
             <boxGeometry args={[lw, lh, 0.18]} />
             <meshStandardMaterial color={c} roughness={0.8} />
           </mesh>
         ))}
         <mesh position={[0.2, 0.505, 0.01]}>
           <cylinderGeometry args={[0.04, 0.04, 0.11, 12]} />
-          <meshStandardMaterial color="#eab308" roughness={0.7} />
+          <meshStandardMaterial color="#D08B6C" roughness={0.7} />
         </mesh>
       </group>
     </RoomShell>
@@ -1920,11 +1926,11 @@ function LectureRoom(props) {
 
 function FabRoom(props) {
   const students = [
-    { pos: [-0.82, 0, -1.28], rot: Math.PI, arm: 'point', shirt: '#f97316', pants: '#334155', hair: '#2b1c14', skin: '#c98f63', phase: 0.2 },
-    { pos: [0.04, 0, -1.28], rot: Math.PI, arm: 'down', shirt: '#0e9f9a', pants: '#3f4a56', hair: '#17120f', skin: '#e7b48b', phase: 1.2 },
-    { pos: [-0.34, 0, -0.26], rot: 0, arm: 'write', shirt: '#2563eb', pants: '#4a4f57', hair: '#6d4b2a', skin: '#f4d4b8', phase: 2.1 },
-    { pos: [1.32, 0, -0.46], rot: -0.5, arm: 'point', shirt: '#f0b43c', pants: '#334155', hair: '#17120f', skin: '#8d5a3b', phase: 3.0 },
-    { pos: [0.22, 0, 0.88], rot: Math.PI / 2, arm: 'hold', shirt: '#dc2626', pants: '#2f4668', hair: '#4a2e1d', skin: '#d59b70', phase: 3.7, tablet: true },
+    { pos: [-0.82, 0, -1.28], rot: Math.PI, arm: 'point', shirt: '#A5524C', pants: '#4A0A10', hair: '#2b1c14', skin: '#c98f63', phase: 0.2 },
+    { pos: [0.04, 0, -1.28], rot: Math.PI, arm: 'down', shirt: '#C97A5E', pants: '#4A0A10', hair: '#17120f', skin: '#e7b48b', phase: 1.2 },
+    { pos: [-0.34, 0, -0.26], rot: 0, arm: 'write', shirt: '#A5524C', pants: '#4A0A10', hair: '#6d4b2a', skin: '#f4d4b8', phase: 2.1 },
+    { pos: [1.32, 0, -0.46], rot: -0.5, arm: 'point', shirt: '#E3A98A', pants: '#4A0A10', hair: '#17120f', skin: '#8d5a3b', phase: 3.0 },
+    { pos: [0.22, 0, 0.88], rot: Math.PI / 2, arm: 'hold', shirt: '#8E2A2E', pants: '#3B050A', hair: '#4a2e1d', skin: '#d59b70', phase: 3.7, tablet: true },
   ]
 
   return (
@@ -1935,12 +1941,12 @@ function FabRoom(props) {
       <group position={[1.36, 0, -1.4]}>
         <mesh position={[0, 0.56, 0]}>
           <boxGeometry args={[0.6, 1.12, 0.5]} />
-          <meshStandardMaterial color="#2f5f8f" roughness={0.7} />
+          <meshStandardMaterial color="#6B0910" roughness={0.7} />
         </mesh>
         {[
-          [0.3, '#3b73a8'],
-          [0.58, '#3572ad'],
-          [0.86, '#3b73a8'],
+          [0.3, '#8E3A34'],
+          [0.58, '#7E2A2C'],
+          [0.86, '#8E3A34'],
         ].map(([y, c]) => (
           <group key={y}>
             <mesh position={[0, y, 0.254]}>
@@ -1949,7 +1955,7 @@ function FabRoom(props) {
             </mesh>
             <mesh position={[0, y, 0.266]}>
               <boxGeometry args={[0.16, 0.025, 0.018]} />
-              <meshStandardMaterial color="#f1f5f9" roughness={0.8} />
+              <meshStandardMaterial color="#FFF0DC" roughness={0.8} />
             </mesh>
           </group>
         ))}
@@ -1959,24 +1965,24 @@ function FabRoom(props) {
       <group>
         <mesh position={[-0.34, 0.49, -0.78]}>
           <boxGeometry args={[2.55, 0.08, 0.64]} />
-          <meshStandardMaterial color="#d3aa71" roughness={0.8} />
+          <meshStandardMaterial color="#A5524C" roughness={0.8} />
         </mesh>
         {[-1.5, -0.34, 0.82].map((x) => (
           <mesh key={x} position={[x, 0.23, -0.78]}>
             <boxGeometry args={[0.065, 0.46, 0.5]} />
-            <meshStandardMaterial color="#3b4652" roughness={0.72} metalness={0.2} />
+            <meshStandardMaterial color="#4A0A10" roughness={0.72} metalness={0.2} />
           </mesh>
         ))}
         <mesh position={[-0.34, 0.18, -0.78]}>
           <boxGeometry args={[2.2, 0.035, 0.48]} />
-          <meshStandardMaterial color="#64748b" roughness={0.7} metalness={0.25} />
+          <meshStandardMaterial color="#9A4A45" roughness={0.7} metalness={0.25} />
         </mesh>
         {/* vise + parts */}
         <mesh position={[-1.5, 0.61, -0.72]}>
           <boxGeometry args={[0.18, 0.16, 0.16]} />
-          <meshStandardMaterial color="#475569" roughness={0.45} metalness={0.4} />
+          <meshStandardMaterial color="#7E4544" roughness={0.45} metalness={0.4} />
         </mesh>
-        {['#dc2626', '#2563eb', '#facc15'].map((c, i) => (
+        {['#8E2A2E', '#A5524C', '#F3DDC8'].map((c, i) => (
           <mesh key={c} position={[-0.4 + i * 0.16, 0.555 + i * 0.008, -0.98]}>
             <boxGeometry args={[0.13, 0.07, 0.16]} />
             <meshStandardMaterial color={c} roughness={0.6} />
@@ -1984,36 +1990,36 @@ function FabRoom(props) {
         ))}
         <mesh position={[0.84, 0.57, -0.9]}>
           <boxGeometry args={[0.2, 0.08, 0.14]} />
-          <meshStandardMaterial color="#f59e0b" roughness={0.65} />
+          <meshStandardMaterial color="#C97A5E" roughness={0.65} />
         </mesh>
         <mesh position={[0.84, 0.625, -0.9]}>
           <boxGeometry args={[0.12, 0.025, 0.03]} />
-          <meshStandardMaterial color="#334155" roughness={0.5} />
+          <meshStandardMaterial color="#4A0A10" roughness={0.5} />
         </mesh>
       </group>
 
       <BenchArm position={[-0.95, 0.53, -0.78]} phase={0.2} />
-      <SmallRover position={[0.2, 0.53, -0.8]} color="#2563eb" top="#f8fafc" accent="#f97316" />
-      <SmallRover position={[0.66, 0.53, -0.66]} color="#dc2626" top="#f8fafc" accent="#facc15" ahead={false} />
+      <SmallRover position={[0.2, 0.53, -0.8]} color="#A5524C" top="#FFF0DC" accent="#A5524C" />
+      <SmallRover position={[0.66, 0.53, -0.66]} color="#8E2A2E" top="#FFF0DC" accent="#F3DDC8" ahead={false} />
 
       {/* circular line track on the floor */}
       <mesh position={[-0.62, 0.022, 0.74]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.68, 64]} />
-        <meshStandardMaterial color="#f8fafc" roughness={0.9} />
+        <meshStandardMaterial color="#FFF0DC" roughness={0.9} />
       </mesh>
       <mesh position={[-0.62, 0.032, 0.74]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.5, 0.555, 64]} />
-        <meshBasicMaterial color="#1f2937" toneMapped={false} />
+        <meshBasicMaterial color="#3A060B" toneMapped={false} />
       </mesh>
       <mesh position={[-0.62, 0.034, 0.74]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.3, 0.325, 48]} />
-        <meshBasicMaterial color="#2563eb" toneMapped={false} />
+        <meshBasicMaterial color="#A5524C" toneMapped={false} />
       </mesh>
       <mesh position={[-1.16, 0.045, 0.74]} rotation={[0, 0, 0]}>
         <boxGeometry args={[0.035, 0.02, 0.19]} />
-        <meshBasicMaterial color="#f97316" toneMapped={false} />
+        <meshBasicMaterial color="#A5524C" toneMapped={false} />
       </mesh>
-      <TrackRover center={[-0.62, 0.05, 0.74]} rx={0.527} rz={0.527} speed={0.6} phase={0.7} bodyColor="#ef4444" topColor="#f8fafc" sensorColor="#f59e0b" />
+      <TrackRover center={[-0.62, 0.05, 0.74]} rx={0.527} rz={0.527} speed={0.6} phase={0.7} bodyColor="#A5524C" topColor="#FFF0DC" sensorColor="#C97A5E" />
       <Cone position={[-1.46, 0, 0.36]} scale={0.9} />
       <Cone position={[0.32, 0, 0.28]} scale={0.85} />
 
@@ -2056,7 +2062,7 @@ function NeuralRoom(props) {
       <Board kind="neural" position={[-0.1, 0.99, -1.655]} size={[2.05, 0.82]} />
       <NetSculpture position={[1.45, 0, -1.12]} />
       <Plant position={[-1.82, 0, -1.42]} scale={0.8} />
-      <Person position={[-1.46, 0, -0.9]} arm="point" shirt="#e05744" pants="#394150" hair="#4a2e1d" skin="#e7b48b" phase={1.1} />
+      <Person position={[-1.46, 0, -0.9]} arm="point" shirt="#B5654F" pants="#4A0A10" hair="#4a2e1d" skin="#e7b48b" phase={1.1} />
 
       {desks.map((d) => (
         <group key={`${d.x}-${d.z}`}>
@@ -2066,9 +2072,9 @@ function NeuralRoom(props) {
             depth={0.42}
             laptops={[-0.29, 0.29]}
             paper={false}
-            top="#e2e8f0"
-            leg="#475569"
-            screen="#7dd3fc"
+            top="#F3DDC8"
+            leg="#7E4544"
+            screen="#E3A98A"
           />
         </group>
       ))}
@@ -2107,8 +2113,8 @@ function ArenaRoom(props) {
 
       {/* low barriers, cones and pylons */}
       {[
-        [-1.56, 0.16, 0.05, 0.9, '#f97316'],
-        [0.82, 0.04, 0.05, 0.7, '#2563eb'],
+        [-1.56, 0.16, 0.05, 0.9, '#A5524C'],
+        [0.82, 0.04, 0.05, 0.7, '#A5524C'],
       ].map(([x, z, w, d, c], i) => (
         <group key={i}>
           <mesh position={[x, 0.15, z]}>
@@ -2117,7 +2123,7 @@ function ArenaRoom(props) {
           </mesh>
           <mesh position={[x + (i === 0 ? 0.027 : -0.027), 0.18, z]}>
             <boxGeometry args={[0.022, 0.07, d * 0.82]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.7} />
+            <meshStandardMaterial color="#FFF0DC" roughness={0.7} />
           </mesh>
         </group>
       ))}
@@ -2129,15 +2135,15 @@ function ArenaRoom(props) {
       <group position={[1.35, 0, -0.82]}>
         <mesh position={[0, 0.36, 0]}>
           <boxGeometry args={[0.55, 0.05, 0.42]} />
-          <meshStandardMaterial color="#d3aa71" roughness={0.8} />
+          <meshStandardMaterial color="#A5524C" roughness={0.8} />
         </mesh>
         {[-0.22, 0.22].map((x) => (
           <mesh key={x} position={[x, 0.17, 0]}>
             <boxGeometry args={[0.035, 0.34, 0.34]} />
-            <meshStandardMaterial color="#3b4652" roughness={0.72} metalness={0.2} />
+            <meshStandardMaterial color="#4A0A10" roughness={0.72} metalness={0.2} />
           </mesh>
         ))}
-        <Laptop position={[0, 0.39, -0.02]} rotation={-0.25} screen="#38bdf8" />
+        <Laptop position={[0, 0.39, -0.02]} rotation={-0.25} screen="#D08B6C" />
       </group>
 
       <TrackRover
@@ -2148,16 +2154,16 @@ function ArenaRoom(props) {
         phase={0.3}
         pulse
         scale={1.04}
-        bodyColor="#ef4444"
-        topColor="#f8fafc"
-        sensorColor="#f59e0b"
-        ringColor="#38bdf8"
+        bodyColor="#A5524C"
+        topColor="#FFF0DC"
+        sensorColor="#C97A5E"
+        ringColor="#D08B6C"
       />
-      <SmallRover position={[0.18, 0.035, -0.26]} color="#eab308" top="#f8fafc" accent="#2563eb" ahead={false} scale={0.8} />
+      <SmallRover position={[0.18, 0.035, -0.26]} color="#D08B6C" top="#FFF0DC" accent="#A5524C" ahead={false} scale={0.8} />
 
-      <Person position={[1.12, 0, 0.05]} rotation={-Math.PI / 2} arm="hold" tablet shirt="#f97316" pants="#334155" hair="#17120f" skin="#c98f63" phase={0.9} />
-      <Person position={[1.15, 0, 0.9]} rotation={-Math.PI / 2} arm="point" shirt="#0e9f9a" pants="#4a4f57" hair="#d4bf94" skin="#f4d4b8" phase={1.8} />
-      <Person position={[-1.34, 0, 1.28]} rotation={0.25} arm="down" shirt="#7c3aed" pants="#2f4668" hair="#4a2e1d" skin="#8d5a3b" phase={2.7} />
+      <Person position={[1.12, 0, 0.05]} rotation={-Math.PI / 2} arm="hold" tablet shirt="#A5524C" pants="#4A0A10" hair="#17120f" skin="#c98f63" phase={0.9} />
+      <Person position={[1.15, 0, 0.9]} rotation={-Math.PI / 2} arm="point" shirt="#C97A5E" pants="#4A0A10" hair="#d4bf94" skin="#f4d4b8" phase={1.8} />
+      <Person position={[-1.34, 0, 1.28]} rotation={0.25} arm="down" shirt="#8E3A3F" pants="#3B050A" hair="#4a2e1d" skin="#8d5a3b" phase={2.7} />
     </RoomShell>
   )
 }
@@ -2204,7 +2210,7 @@ function Building({ activeId, onSelect }) {
       {/* plinth */}
       <mesh position={[0, -0.11, 0]}>
         <boxGeometry args={[9.0, 0.22, 7.7]} />
-        <meshStandardMaterial color="#cbc8bf" roughness={0.95} />
+        <meshStandardMaterial color="#5C0810" roughness={0.95} />
       </mesh>
       <mesh position={[0, -0.25, 0]}>
         <boxGeometry args={[9.16, 0.06, 7.86]} />
@@ -2254,9 +2260,9 @@ export default function CampusCutaway({ activeId, onSelect }) {
       >
         <color attach="background" args={[PAPER]} />
         <ambientLight intensity={0.95} />
-        <hemisphereLight args={['#ffffff', '#6b7280', 0.85]} />
-        <directionalLight position={[7, 12, 8]} intensity={1.55} color="#ffffff" />
-        <directionalLight position={[-8, 6, -5]} intensity={0.45} color="#e2e8f0" />
+        <hemisphereLight args={['#FFF0DC', '#9A4A45', 0.85]} />
+        <directionalLight position={[7, 12, 8]} intensity={1.55} color="#FFF0DC" />
+        <directionalLight position={[-8, 6, -5]} intensity={0.45} color="#F3DDC8" />
         <CameraRig activeId={activeId} />
         <Building activeId={activeId} onSelect={onSelect} />
       </Canvas>

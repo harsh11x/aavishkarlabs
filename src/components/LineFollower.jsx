@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-const ACID = '#f0eee7'
-const CYAN = '#8f8f8f'
+const ACID = '#FFF0DC'
+const CYAN = '#E3A98A'
 
 function catmull(p0, p1, p2, p3, t) {
   const t2 = t * t
@@ -157,13 +157,13 @@ export default function LineFollower() {
       // --- render ---
       ctx.clearRect(0, 0, w, h)
       const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.75)
-      bg.addColorStop(0, '#1c1c1c')
-      bg.addColorStop(1, '#0b0b0b')
+      bg.addColorStop(0, '#42060C')
+      bg.addColorStop(1, '#260306')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
 
       // dot grid
-      ctx.fillStyle = 'rgba(255,255,255,0.055)'
+      ctx.fillStyle = 'rgba(255,240,220,0.055)'
       const gap = 26
       for (let x = gap / 2; x < w; x += gap) {
         for (let y = gap / 2; y < h; y += gap) {
@@ -178,13 +178,13 @@ export default function LineFollower() {
       ctx.moveTo(pts[0].x, pts[0].y)
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y)
       ctx.closePath()
-      ctx.strokeStyle = 'rgba(255,255,255,0.045)'
+      ctx.strokeStyle = 'rgba(255,240,220,0.045)'
       ctx.lineWidth = 40
       ctx.stroke()
-      ctx.strokeStyle = 'rgba(255,255,255,0.07)'
+      ctx.strokeStyle = 'rgba(255,240,220,0.07)'
       ctx.lineWidth = 22
       ctx.stroke()
-      ctx.strokeStyle = 'rgba(255,255,255,0.09)'
+      ctx.strokeStyle = 'rgba(255,240,220,0.09)'
       ctx.lineWidth = 10
       ctx.stroke()
       ctx.save()
@@ -198,7 +198,7 @@ export default function LineFollower() {
       // animated direction ticks on the track
       const tickOffset = (now / 90) % 64
       ctx.save()
-      ctx.strokeStyle = 'rgba(255,255,255,0.3)'
+      ctx.strokeStyle = 'rgba(255,240,220,0.3)'
       ctx.lineWidth = 1.2
       for (let i = Math.floor(tickOffset); i < pts.length; i += 16) {
         const p = pts[i % pts.length]
@@ -217,7 +217,7 @@ export default function LineFollower() {
         ctx.beginPath()
         ctx.moveTo(trail[i - 1].x, trail[i - 1].y)
         ctx.lineTo(trail[i].x, trail[i].y)
-        ctx.strokeStyle = `rgba(255,255,255,${a * 0.4})`
+        ctx.strokeStyle = `rgba(255,240,220,${a * 0.4})`
         ctx.lineWidth = 1 + a * 2.6
         ctx.stroke()
       }
@@ -230,7 +230,7 @@ export default function LineFollower() {
       ctx.save()
       ctx.shadowColor = CYAN
       ctx.shadowBlur = 28
-      ctx.fillStyle = 'rgba(255,255,255,0.14)'
+      ctx.fillStyle = 'rgba(255,240,220,0.14)'
       ctx.beginPath()
       ctx.ellipse(0, 0, 23, 17, 0, 0, Math.PI * 2)
       ctx.fill()
@@ -239,17 +239,17 @@ export default function LineFollower() {
       // chassis
       const bw = 32
       const bh = 21
-      ctx.fillStyle = '#f0eee7'
+      ctx.fillStyle = '#FFF0DC'
       ctx.beginPath()
       ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 5)
       ctx.fill()
-      ctx.fillStyle = '#141414'
+      ctx.fillStyle = '#4A070D'
       ctx.beginPath()
       ctx.roundRect(-bw / 2 + 3, -bh / 2 + 3, bw - 6, bh - 6, 3)
       ctx.fill()
 
       // wheels
-      ctx.fillStyle = '#3a3a3a'
+      ctx.fillStyle = '#5C0D14'
       ctx.fillRect(-bw / 2 + 4, -bh / 2 - 3, 8, 4)
       ctx.fillRect(-bw / 2 + 4, bh / 2 - 1, 8, 4)
       ctx.fillRect(bw / 2 - 12, -bh / 2 - 3, 8, 4)
@@ -258,7 +258,7 @@ export default function LineFollower() {
       // sensor array: 5 IR channels, outer ones off in normal tracking
       for (let i = -2; i <= 2; i++) {
         const on = Math.abs(i) < 2
-        ctx.fillStyle = on ? ACID : 'rgba(255,255,255,0.25)'
+        ctx.fillStyle = on ? ACID : 'rgba(255,240,220,0.25)'
         ctx.beginPath()
         ctx.arc(bw / 2 - 2, i * 4, 1.9, 0, Math.PI * 2)
         ctx.fill()
@@ -266,8 +266,8 @@ export default function LineFollower() {
 
       // headlight beam
       const grad = ctx.createLinearGradient(bw / 2, 0, bw / 2 + 48, 0)
-      grad.addColorStop(0, 'rgba(255,255,255,0.18)')
-      grad.addColorStop(1, 'rgba(255,255,255,0)')
+      grad.addColorStop(0, 'rgba(255,240,220,0.18)')
+      grad.addColorStop(1, 'rgba(255,240,220,0)')
       ctx.fillStyle = grad
       ctx.beginPath()
       ctx.moveTo(bw / 2, -6)
