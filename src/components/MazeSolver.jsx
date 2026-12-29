@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-const ACID = '#FFF0DC'
-const CYAN = '#E3A98A'
+const ACID = '#FF6B5B'
+const CYAN = '#0F9D94'
 
 const COLS = 19
 const ROWS = 13
@@ -220,13 +220,13 @@ export default function MazeSolver() {
 
       ctx.clearRect(0, 0, w, h)
       const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.75)
-      bg.addColorStop(0, '#42060C')
-      bg.addColorStop(1, '#260306')
+      bg.addColorStop(0, '#FFF7E6')
+      bg.addColorStop(1, '#FFE3AE')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
 
       // floor cells
-      ctx.fillStyle = 'rgba(255,240,220,0.018)'
+      ctx.fillStyle = 'rgba(36, 80, 230,0.04)'
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           if (maze[y][x] === 0) {
@@ -239,7 +239,7 @@ export default function MazeSolver() {
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           if (maze[y][x] !== 1) continue
-          ctx.fillStyle = 'rgba(255,240,220,0.2)'
+          ctx.fillStyle = '#3D4A8A'
           ctx.beginPath()
           ctx.roundRect(ox + x * cell + 0.6, oy + y * cell + 0.6, cell - 1.2, cell - 1.2, 1.6)
           ctx.fill()
@@ -251,7 +251,7 @@ export default function MazeSolver() {
       for (let i = 0; i < Math.min(shown, order.length); i++) {
         const [x, y] = order[i]
         const a = 0.08 + (i / order.length) * 0.2
-        ctx.fillStyle = `rgba(255,240,220,${a})`
+        ctx.fillStyle = `rgba(47, 107, 255,${a + 0.06})`
         ctx.fillRect(ox + x * cell + 1.4, oy + y * cell + 1.4, cell - 2.8, cell - 2.8)
       }
 
@@ -286,16 +286,16 @@ export default function MazeSolver() {
       }
 
       // start marker
-      ctx.strokeStyle = 'rgba(255,240,220,0.4)'
+      ctx.strokeStyle = '#1F2544'
       ctx.lineWidth = 1.4
       ctx.strokeRect(cx(1) - cell * 0.3, cy(1) - cell * 0.3, cell * 0.6, cell * 0.6)
 
       // goal marker
       const pulse = 0.5 + Math.sin(now / 320) * 0.5
       ctx.save()
-      ctx.shadowColor = ACID
+      ctx.shadowColor = CYAN
       ctx.shadowBlur = 10 + pulse * 16
-      ctx.strokeStyle = ACID
+      ctx.strokeStyle = CYAN
       ctx.lineWidth = 1.6
       ctx.beginPath()
       ctx.arc(cx(goal[0]), cy(goal[1]), cell * (0.26 + pulse * 0.08), 0, Math.PI * 2)
@@ -315,9 +315,9 @@ export default function MazeSolver() {
         by = path[idx][1]
       }
       ctx.save()
-      ctx.shadowColor = ACID
+      ctx.shadowColor = CYAN
       ctx.shadowBlur = 22
-      ctx.fillStyle = '#FFF0DC'
+      ctx.fillStyle = '#2450E6'
       ctx.beginPath()
       ctx.arc(cx(bx), cy(by), cell * 0.25, 0, Math.PI * 2)
       ctx.fill()

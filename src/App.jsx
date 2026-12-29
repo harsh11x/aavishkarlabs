@@ -8,9 +8,14 @@ import MazeSolver from './components/MazeSolver.jsx'
 const PAGES = {
   '/': 'AAVISHKAR LABS — Robotics, AI, ML & Deep Learning',
   '/programs': 'Programs — AAVISHKAR LABS',
+  '/kits': 'Kits — AAVISHKAR LABS',
   '/curriculum': 'Curriculum — AAVISHKAR LABS',
   '/builds': 'Student Builds — AAVISHKAR LABS',
   '/contact': 'Book a Lab Tour — AAVISHKAR LABS',
+  '/privacy': 'Privacy Policy — AAVISHKAR LABS',
+  '/terms': 'Terms & Conditions — AAVISHKAR LABS',
+  '/refund-policy': 'Refund & Cancellation Policy — AAVISHKAR LABS',
+  '/shipping-policy': 'Shipping & Delivery Policy — AAVISHKAR LABS',
 }
 
 function currentLocation() {
@@ -125,6 +130,61 @@ function Arrow() {
   return (
     <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
       <path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="square" />
+    </svg>
+  )
+}
+
+function Check() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d="M3 8.6 6.6 12 13 4.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function PerkIcon({ name }) {
+  const icons = {
+    truck: (
+      <>
+        <path d="M2.5 6.5h11v9.5h-11z" />
+        <path d="M13.5 9.5h4l3 3.2v3.3h-7" />
+        <circle cx="7" cy="17.8" r="1.8" />
+        <circle cx="17" cy="17.8" r="1.8" />
+      </>
+    ),
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.2v5.2l3.4 2" />
+      </>
+    ),
+    shield: (
+      <>
+        <path d="M12 3 5 5.7v5.5c0 4.6 2.9 8.2 7 9.8 4.1-1.6 7-5.2 7-9.8V5.7z" />
+        <path d="m8.6 11.9 2.4 2.4 4.3-4.8" />
+      </>
+    ),
+  }
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icons[name]}
     </svg>
   )
 }
@@ -287,6 +347,97 @@ const STEPS = [
   { n: '04', t: 'Deploy', d: 'Your machine runs the task alone, on the floor, in front of the cohort.', w: 'Week 17 — 20' },
 ]
 
+const PERKS = [
+  {
+    title: 'Free shipping PAN India',
+    note: 'Every kit ships free, to every PIN code in India.',
+    icon: 'truck',
+  },
+  {
+    title: '7-day delivery',
+    note: 'Every kit reaches you within 7 days of order confirmation.',
+    icon: 'clock',
+  },
+  {
+    title: '15-day refund',
+    note: 'Ask for a refund within 15 days of delivery.',
+    icon: 'shield',
+  },
+]
+
+const KIT_PERKS = PERKS.map((p) => p.title)
+
+const INSTITUTE_POINTS = [
+  {
+    title: 'Hands-on from day one',
+    text: 'Students build real circuits, robots and models in every session. Two classrooms and two labs keep the whole batch busy.',
+  },
+  {
+    title: 'A clear 20-week path',
+    text: 'Four phases: Foundations, Build, Train and Deploy. Each phase ends with a working machine the student can demonstrate.',
+  },
+  {
+    title: 'Small batches, real mentors',
+    text: '16 seats per cohort and 18 industry mentors. Every student gets time on the bench and a mentor to ask.',
+  },
+  {
+    title: 'Kits for every level',
+    text: 'Six take-home kits, from ₹5,000 to ₹35,000. Every kit ships free across India in 7 days, with a 15-day refund.',
+  },
+]
+
+const KITS = [
+  {
+    n: '01',
+    name: 'Start Kit',
+    price: '5,000',
+    tag: 'Foundation',
+    line: 'Your first bench. Learn circuits, wiring and code with a kit built for beginners.',
+    perks: KIT_PERKS,
+  },
+  {
+    n: '02',
+    name: 'Intermediate Kit',
+    price: '9,000',
+    tag: 'Build + code',
+    line: 'More sensors, more control. Build machines that react to the world around them.',
+    perks: KIT_PERKS,
+  },
+  {
+    n: '03',
+    name: 'Engineer Kit',
+    price: '14,000',
+    tag: 'Advanced builds',
+    line: 'For builders who want real hardware: drivers, controllers and serious mechanisms.',
+    perks: KIT_PERKS,
+  },
+  {
+    n: '04',
+    name: 'Advanced Kit',
+    price: '19,000',
+    tag: 'Systems',
+    line: 'Where code meets mechanics. Join sensors, motor drivers and a controller into one working machine.',
+    perks: KIT_PERKS,
+  },
+  {
+    n: '05',
+    name: 'Expert Kit',
+    price: '27,000',
+    tag: 'Pro builds',
+    line: 'A deeper platform for builders ready to design, tune and test their own systems.',
+    perks: KIT_PERKS,
+  },
+  {
+    n: '06',
+    name: 'Mr. Robot Kit',
+    price: '35,000',
+    tag: 'Flagship',
+    line: 'Our full flagship kit. The complete platform for an autonomous robot build.',
+    perks: KIT_PERKS,
+    featured: true,
+  },
+]
+
 const BUILDS = [
   {
     img: '/project-arm.jpg',
@@ -316,14 +467,31 @@ const STATS = [
 ]
 
 const NAV = [
-  { href: '/#campus', label: 'The Floor', active: (path, hash) => path === '/' && hash !== '#lab' },
+  { href: '/#campus', label: 'Inside the lab', active: (path, hash) => path === '/' && hash !== '#lab' },
   { href: '/programs', label: 'Programs', active: (path) => path === '/programs' },
+  { href: '/kits', label: 'Kits', active: (path) => path === '/kits' },
   { href: '/#lab', label: 'Simulations', active: (path, hash) => path === '/' && hash === '#lab' },
   { href: '/curriculum', label: 'Curriculum', active: (path) => path === '/curriculum' },
-  { href: '/builds', label: 'Builds', active: (path) => path === '/builds' },
+  { href: '/builds', label: 'Student builds', active: (path) => path === '/builds' },
 ]
 
 /* ---------- nav ---------- */
+
+function Topbar() {
+  return (
+    <div className="topbar">
+      <div className="wrap topbar__inner">
+        <p className="topbar__text">
+          <strong>Every kit</strong> includes free shipping PAN India, 7-day delivery and a 15-day
+          refund.
+        </p>
+        <SiteLink className="topbar__link" to="/kits">
+          Shop kits <Arrow />
+        </SiteLink>
+      </div>
+    </div>
+  )
+}
 
 function Nav() {
   const { path, hash } = useContext(RouterContext)
@@ -331,7 +499,7 @@ function Nav() {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 24)
+    const onScroll = () => setSolid(window.scrollY > 8)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -342,7 +510,7 @@ function Nav() {
   }, [path])
 
   return (
-    <header className={`nav ${solid || path !== '/' ? 'nav--solid' : ''}`}>
+    <header className={`nav ${solid ? 'nav--solid' : ''}`}>
       <div className="wrap nav__inner">
         <SiteLink className="brand" to="/" aria-label="Aavishkar Labs home" onClick={() => setOpen(false)}>
           <Logo width={42} />
@@ -414,61 +582,262 @@ function Nav() {
 
 /* ---------- hero ---------- */
 
+function LabCanvas() {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const host = canvas.parentElement
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let w = 0
+    let h = 0
+    let raf = 0
+    let nodes = []
+    let visible = true
+    const pointer = { x: -9999, y: -9999, on: false }
+
+    const build = () => {
+      const rect = host.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      w = Math.max(1, rect.width)
+      h = Math.max(1, rect.height)
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const count = Math.round(Math.min(56, Math.max(22, (w * h) / 26000)))
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.24,
+        vy: (Math.random() - 0.5) * 0.24,
+        r: 1 + Math.random() * 1.5,
+        amber: Math.random() < 0.16,
+        ph: Math.random() * Math.PI * 2,
+      }))
+    }
+
+    const draw = (t) => {
+      ctx.clearRect(0, 0, w, h)
+      const link = Math.min(170, Math.max(120, w * 0.09))
+      if (!reduce) {
+        for (const n of nodes) {
+          n.x += n.vx
+          n.y += n.vy
+          if (n.x < -20) n.x = w + 20
+          if (n.x > w + 20) n.x = -20
+          if (n.y < -20) n.y = h + 20
+          if (n.y > h + 20) n.y = -20
+        }
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i]
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j]
+          const d = Math.hypot(a.x - b.x, a.y - b.y)
+          if (d < link) {
+            ctx.strokeStyle = `rgba(31, 79, 224, ${((1 - d / link) * 0.2).toFixed(3)})`
+            ctx.lineWidth = 1
+            ctx.beginPath()
+            ctx.moveTo(a.x, a.y)
+            ctx.lineTo(b.x, b.y)
+            ctx.stroke()
+          }
+        }
+        if (pointer.on) {
+          const d = Math.hypot(a.x - pointer.x, a.y - pointer.y)
+          if (d < 210) {
+            const alpha = ((1 - d / 210) * 0.42).toFixed(3)
+            ctx.strokeStyle = a.amber ? `rgba(200, 138, 0, ${alpha})` : `rgba(31, 79, 224, ${alpha})`
+            ctx.lineWidth = 1.1
+            ctx.beginPath()
+            ctx.moveTo(a.x, a.y)
+            ctx.lineTo(pointer.x, pointer.y)
+            ctx.stroke()
+          }
+        }
+      }
+      for (const n of nodes) {
+        const twinkle = reduce ? 1 : 0.72 + Math.sin((t || 0) / 900 + n.ph) * 0.28
+        ctx.fillStyle = n.amber
+          ? `rgba(206, 142, 6, ${(0.55 * twinkle).toFixed(3)})`
+          : `rgba(31, 79, 224, ${(0.34 * twinkle).toFixed(3)})`
+        ctx.beginPath()
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+
+    const frame = (t) => {
+      draw(t)
+      if (visible) raf = requestAnimationFrame(frame)
+    }
+
+    const start = () => {
+      cancelAnimationFrame(raf)
+      if (reduce || !visible) {
+        draw(0)
+        return
+      }
+      raf = requestAnimationFrame(frame)
+    }
+
+    const onPointer = (e) => {
+      const rect = host.getBoundingClientRect()
+      pointer.x = e.clientX - rect.left
+      pointer.y = e.clientY - rect.top
+      pointer.on = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height
+    }
+    const onLeave = () => {
+      pointer.on = false
+    }
+
+    build()
+    start()
+    let ro
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        build()
+        if (reduce || !visible) draw(0)
+      })
+      ro.observe(host)
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0].isIntersecting
+        if (visible) start()
+        else cancelAnimationFrame(raf)
+      },
+      { threshold: 0.02 }
+    )
+    io.observe(host)
+    window.addEventListener('pointermove', onPointer, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro?.disconnect()
+      io.disconnect()
+      window.removeEventListener('pointermove', onPointer)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+    }
+  }, [])
+
+  return <canvas ref={ref} className="hero__fx" aria-hidden="true" />
+}
+
 function Hero() {
+  const heroRef = useRef(null)
+
+  const onPointerMove = (e) => {
+    const el = heroRef.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3))
+    el.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3))
+  }
+
   return (
-    <section className="hero" id="top">
-      <div className="wrap">
-        <div className="hero__meta">
-          <span>Aavishkar Labs / Open Floor 02</span>
-          <span>Robotics — Applied AI — Deep Learning</span>
-          <span>Interactive campus model</span>
-        </div>
-
-        <div className="hero__headline">
-          <h1>
-            <span className="hero__line">The classroom</span>
-            <span className="hero__line hero__line--two">
-              is the <em>machine.</em>
-            </span>
-          </h1>
-          <div className="hero__stamp" aria-hidden="true">
-            <strong>04</strong>
-            <span>
-              ROOMS
+    <section className="hero" id="top" ref={heroRef} onPointerMove={onPointerMove}>
+      <LabCanvas />
+      <div className="wrap hero__inner">
+        <div className="hero__grid">
+          <div className="hero__copy">
+            <p className="hero__status">
+              <i aria-hidden="true" /> Admissions open / Cohort 08 · 16 seats
+            </p>
+            <h1>
+              Robotics and AI,
               <br />
-              ONE LAB
-            </span>
+              <em>learned by building.</em>
+            </h1>
+            <p className="hero__lede">
+              Hands-on programs and take-home kits for schools and colleges. Students build real
+              machines, train real models and prove their work on the bench.
+            </p>
+            <div className="hero__actions">
+              <SiteLink className="btn" to="/contact">
+                Book a lab tour <Arrow />
+              </SiteLink>
+              <SiteLink className="btn btn--ghost" to="/programs">
+                Explore programs
+              </SiteLink>
+            </div>
+            <ul className="hero__perks">
+              <li>
+                <Check /> Free shipping PAN India
+              </li>
+              <li>
+                <Check /> 7-day delivery
+              </li>
+              <li>
+                <Check /> 15-day refund
+              </li>
+            </ul>
+            <p className="hero__more">
+              <SiteLink className="textlink" to="/kits">
+                Shop the six kits <Arrow />
+              </SiteLink>
+              <span>From ₹5,000 to ₹35,000</span>
+            </p>
+          </div>
+          <div className="hero__visual">
+            <figure className="hero__viewport">
+              <div className="hero__viewport-bar">
+                <span className="hero__cam">
+                  <i aria-hidden="true" /> Lab cam / 01
+                </span>
+                <span>Floor 02 · Live</span>
+              </div>
+              <div className="hero__shot">
+                <img
+                  src="/project-arm.jpg"
+                  alt="A six-axis robot arm built by students in the Aavishkar Labs workshop."
+                />
+                <span className="hero__scan" aria-hidden="true" />
+                <span className="hero__corner hero__corner--tl" aria-hidden="true" />
+                <span className="hero__corner hero__corner--tr" aria-hidden="true" />
+                <span className="hero__corner hero__corner--bl" aria-hidden="true" />
+                <span className="hero__corner hero__corner--br" aria-hidden="true" />
+                <figcaption className="hero__caption">
+                  <span>Built in the lab / Student build</span>
+                  <strong>Six-axis robot arm</strong>
+                </figcaption>
+              </div>
+              <div className="hero__viewport-foot">
+                <span>6 DOF</span>
+                <span>ROS 2 control</span>
+                <span>0.4 mm repeat</span>
+              </div>
+            </figure>
+            <div className="hero__hud">
+              <span className="hero__hud-tag">Interactive 3D tour</span>
+              <strong>Four rooms. Two classrooms. Two labs.</strong>
+              <SiteLink className="textlink" to="/#campus">
+                Step inside the lab <Arrow />
+              </SiteLink>
+            </div>
           </div>
         </div>
-
-        <div className="hero__lower">
-          <p className="hero__lede">
-            A hands-on institute for robotics and applied AI. Two classrooms. Two labs. Every seat
-            faces a machine you build, program and prove.
-          </p>
-          <div className="hero__actions">
-            <SiteLink className="btn" to="/#campus">
-              Walk the floor <Arrow />
-            </SiteLink>
-            <SiteLink className="textlink" to="/programs">
-              Explore programs <Arrow />
-            </SiteLink>
+        <dl className="hero__facts">
+          <div>
+            <dt>04</dt>
+            <dd>Programs</dd>
           </div>
-          <dl className="hero__facts">
-            <div>
-              <dt>02</dt>
-              <dd>Classrooms in session</dd>
-            </div>
-            <div>
-              <dt>02</dt>
-              <dd>Labs building live</dd>
-            </div>
-            <div>
-              <dt>16</dt>
-              <dd>Seats per cohort</dd>
-            </div>
-          </dl>
-        </div>
+          <div>
+            <dt>20</dt>
+            <dd>Weeks, start to demo</dd>
+          </div>
+          <div>
+            <dt>16</dt>
+            <dd>Seats per cohort</dd>
+          </div>
+          <div>
+            <dt>06</dt>
+            <dd>Kits, from ₹5,000 to ₹35,000</dd>
+          </div>
+        </dl>
       </div>
     </section>
   )
@@ -504,21 +873,19 @@ function CampusExplorer() {
         <Reveal>
           <div className="section__head section__head--split">
             <div>
-              <p className="eyebrow">01 / The open floor</p>
+              <p className="eyebrow">The lab / Interactive 3D tour</p>
               <h2>
-                Four rooms.
-                <br />
-                <em>All alive.</em>
+                Look inside <em>the lab.</em>
               </h2>
             </div>
             <div className="campus__intro">
               <p className="lede">
-                This is not a campus tour. It is the work, in real time. Two rooms run taught
-                sessions. Two rooms run builds, tests and drive trials. Click a room on the model,
-                or choose one below.
+                Four rooms, open to view. Two classrooms run taught sessions. Two labs run builds
+                and drive tests. Click a room on the model, or pick one below, to see what happens
+                inside.
               </p>
               <p className="liveflag">
-                <i aria-hidden="true" /> Live floor / 04 rooms active
+                <i aria-hidden="true" /> Live floor / 4 rooms active
               </p>
             </div>
           </div>
@@ -527,8 +894,8 @@ function CampusExplorer() {
         <Reveal delay={70}>
           <div className="viewer">
             <div className="viewer__bar">
-              <span className="viewer__bar-title">Aavishkar / Floor 02 / Cutaway view</span>
-              <span className="viewer__bar-meta">4 rooms — 2 classrooms — 2 labs</span>
+              <span className="viewer__bar-title">Aavishkar Labs / Floor 02 / Cutaway view</span>
+              <span className="viewer__bar-meta">4 rooms · 2 classrooms · 2 labs</span>
               <button
                 type="button"
                 className={`viewer__all ${activeId === null ? 'is-on' : ''}`}
@@ -538,7 +905,14 @@ function CampusExplorer() {
                 All rooms
               </button>
             </div>
-            <div className="viewer__stage">
+            <div
+              className="viewer__stage"
+              onPointerMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect()
+                e.currentTarget.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`)
+                e.currentTarget.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`)
+              }}
+            >
               <CampusCutaway activeId={activeId} onSelect={setActiveId} />
               <div className="viewer__overlay viewer__overlay--tl" aria-hidden="true">
                 <span className="chip">{room ? `Room ${room.id} / ${room.kind}` : 'All rooms / Live'}</span>
@@ -546,7 +920,7 @@ function CampusExplorer() {
               </div>
               <div className="viewer__overlay viewer__overlay--bl" aria-hidden="true">
                 <span>Click a room to zoom in</span>
-                <span>{activeId ? 'Use “All rooms” to pull back' : 'No roof. No slides. Nowhere to hide.'}</span>
+                <span>{activeId ? 'Use “All rooms” to pull back' : 'Pick a room to see it up close'}</span>
               </div>
             </div>
           </div>
@@ -615,16 +989,14 @@ function Programs() {
         <Reveal>
           <div className="section__head section__head--split">
             <div>
-              <p className="eyebrow">02 / Programs</p>
+              <p className="eyebrow">Programs / Four tracks</p>
               <h2>
-                Pick your
-                <br />
-                <em>obsession.</em>
+                Programs built around <em>real machines.</em>
               </h2>
             </div>
             <p className="lede">
-              Every track is built around a machine you take home. Theory comes first only when it
-              makes the build work. Open a track to see what you will learn.
+              Four tracks, and every one is built around a machine you build and test. Open a track
+              to see what you will learn.
             </p>
           </div>
         </Reveal>
@@ -642,9 +1014,13 @@ function Programs() {
                   >
                     <span className="program__no">{p.n}</span>
                     <span className="program__title">{p.title}</span>
-                    <span className="program__tags">{p.tags.join(' / ')}</span>
+                    <span className="program__tags">
+                      {p.tags.map((t) => (
+                        <i key={t}>{t}</i>
+                      ))}
+                    </span>
                     <span className="program__meta">
-                      {p.weeks} — {p.level}
+                      {p.weeks} · {p.level}
                     </span>
                     <span className="program__toggle" aria-hidden="true">
                       {isOpen ? '−' : '+'}
@@ -679,6 +1055,217 @@ function Programs() {
   )
 }
 
+/* ---------- institutes ---------- */
+
+function Institutes() {
+  return (
+    <section className="section section--blue institutes" id="institutes">
+      <div className="wrap">
+        <Reveal>
+          <div className="section__head section__head--split">
+            <div>
+              <p className="eyebrow eyebrow--light">For schools &amp; colleges</p>
+              <h2>
+                A lab your students <em>actually use.</em>
+              </h2>
+            </div>
+            <p className="lede">
+              Bring your class, your club or your whole department. We handle the kits, the mentors
+              and the room. Students leave with a machine they built and can explain.
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="institutes__grid">
+          {INSTITUTE_POINTS.map((p, i) => (
+            <Reveal key={p.title} delay={i * 60}>
+              <article className="ipoint">
+                <span className="ipoint__no">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={120}>
+          <div className="institutes__cta">
+            <p>
+              <strong>Planning a visit for a school or college group?</strong> Write to us and we
+              will set up a tour for your team.
+            </p>
+            <div className="institutes__actions">
+              <SiteLink className="btn btn--light" to="/contact">
+                Book a lab tour <Arrow />
+              </SiteLink>
+              <SiteLink className="btn btn--outline-light" to="/curriculum">
+                See the curriculum
+              </SiteLink>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- kits ---------- */
+
+function Perks() {
+  return (
+    <div className="perks">
+      {PERKS.map((p, i) => (
+        <Reveal key={p.title} delay={i * 60}>
+          <article className={`perks__card perks__card--${p.icon}`}>
+            <span className="perks__icon">
+              <PerkIcon name={p.icon} />
+            </span>
+            <div>
+              <h3>{p.title}</h3>
+              <p>{p.note}</p>
+            </div>
+          </article>
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+function KitCard({ kit, index }) {
+  return (
+    <Reveal delay={index * 60} className="kits__cell">
+      <article className={`kit ${kit.featured ? 'kit--featured' : ''}`}>
+        <div className="kit__top">
+          <span className="kit__no">Kit {kit.n}</span>
+          <span className={`kit__tag ${kit.featured ? 'kit__tag--accent' : ''}`}>{kit.tag}</span>
+        </div>
+        <h3 className="kit__name">{kit.name}</h3>
+        <p className="kit__price">
+          <em>₹</em>
+          {kit.price}
+        </p>
+        <p className="kit__line">{kit.line}</p>
+        <ul className="kit__perks">
+          {kit.perks.map((perk) => (
+            <li key={perk}>
+              <Check /> {perk}
+            </li>
+          ))}
+        </ul>
+        <div className="kit__foot">
+          <span className="kit__foot-label">Components</span>
+          <span className="kit__foot-val">List coming soon</span>
+        </div>
+      </article>
+    </Reveal>
+  )
+}
+
+function KitsTeaser() {
+  return (
+    <section className="section kits-teaser" id="kits">
+      <div className="wrap">
+        <div className="kits-teaser__box">
+          <Reveal>
+            <div className="kits-teaser__copy">
+              <p className="eyebrow">Kits / Build at home</p>
+              <h2>
+                Take the lab <em>home.</em>
+              </h2>
+              <p className="lede">
+                Six kits, from the Start Kit at ₹5,000 to the Mr. Robot Kit at ₹35,000. Every kit
+                ships free across India, arrives within 7 days and comes with a 15-day refund.
+              </p>
+              <SiteLink className="btn" to="/kits">
+                Explore the kits <Arrow />
+              </SiteLink>
+              <p className="kits-teaser__note">Kit components and full details are coming soon.</p>
+            </div>
+          </Reveal>
+          <Reveal delay={80}>
+            <div className="kits-teaser__panel">
+              <div className="kits-teaser__panel-head">
+                <span>Six kits</span>
+                <span>₹5,000 — ₹35,000</span>
+              </div>
+              <ul className="kitlist">
+                {KITS.map((k) => (
+                  <li key={k.n} className={k.featured ? 'is-featured' : undefined}>
+                    <span className="kitlist__no">{k.n}</span>
+                    <span className="kitlist__name">
+                      {k.name}
+                      {k.featured && <i className="kitlist__flag">Flagship</i>}
+                    </span>
+                    <span className="kitlist__price">₹{k.price}</span>
+                  </li>
+                ))}
+              </ul>
+              <ul className="kitlist__perks">
+                {KIT_PERKS.map((t) => (
+                  <li key={t}>
+                    <Check /> {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Kits() {
+  return (
+    <section className="section kits" id="kits">
+      <div className="wrap">
+        <Reveal>
+          <div className="section__head section__head--split">
+            <div>
+              <p className="eyebrow">Kits / Take the lab home</p>
+              <h2>
+                Six kits. <em>Same great perks.</em>
+              </h2>
+            </div>
+            <p className="lede">
+              Every kit gives you the parts to build a real machine at home. Every kit also ships
+              free across India in 7 days, with a 15-day refund window. Full component lists are
+              coming soon. Write to us for a kit enquiry.
+            </p>
+          </div>
+        </Reveal>
+
+        <Perks />
+
+        <div className="kits__grid">
+          {KITS.map((k, i) => (
+            <KitCard key={k.n} kit={k} index={i} />
+          ))}
+        </div>
+
+        <Reveal>
+          <div className="kits__cta">
+            <p>
+              <span className="label">Kit enquiries</span>
+              <a href="mailto:contactus@aavishkarlabs.com?subject=Kit%20enquiry">
+                contactus@aavishkarlabs.com
+              </a>
+            </p>
+            <a className="btn" href="mailto:contactus@aavishkarlabs.com?subject=Kit%20enquiry">
+              Ask about a kit <Arrow />
+            </a>
+          </div>
+          <p className="kits__legal">
+            By placing an order you agree to our <SiteLink to="/terms">Terms &amp; Conditions</SiteLink>,{' '}
+            <SiteLink to="/refund-policy">Refund &amp; Cancellation Policy</SiteLink> and{' '}
+            <SiteLink to="/shipping-policy">Shipping &amp; Delivery Policy</SiteLink>.
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
 /* ---------- simulations ---------- */
 
 function Lab() {
@@ -688,17 +1275,17 @@ function Lab() {
         <Reveal>
           <div className="section__head section__head--split">
             <div>
-              <p className="eyebrow">03 / Live simulations</p>
+              <p className="eyebrow">Live simulations</p>
               <h2>
-                The lab,
+                Watch the code
                 <br />
-                <em>running right now.</em>
+                <em>come alive.</em>
               </h2>
             </div>
             <p className="lede">
-              These are not videos. Both machines are simulated in your browser with the same
-              algorithms our students write in week three: a steering loop and a breadth-first
-              search. Pause them, change their inputs and watch what happens.
+              Two real machines run in your browser. One follows a line. One solves a maze. Both
+              use the same simple rules our students write in their first weeks. Press pause,
+              change a slider and see what happens.
             </p>
           </div>
         </Reveal>
@@ -783,7 +1370,7 @@ function Path() {
         <Reveal>
           <div className="section__head section__head--split">
             <div>
-              <p className="eyebrow">04 / Curriculum</p>
+              <p className="eyebrow">Curriculum</p>
               <h2>
                 Twenty weeks.
                 <br />
@@ -823,7 +1410,7 @@ function Builds() {
         <Reveal>
           <div className="section__head section__head--split">
             <div>
-              <p className="eyebrow">05 / Built in the lab</p>
+              <p className="eyebrow">Built in the lab</p>
               <h2>
                 Student
                 <br />
@@ -887,7 +1474,7 @@ function Quote() {
     <section className="quote">
       <div className="wrap">
         <Reveal>
-          <p className="eyebrow">06 / Student</p>
+          <p className="eyebrow">Student story</p>
           <blockquote>
             <span className="quote__mark" aria-hidden="true">
               “
@@ -908,22 +1495,34 @@ function Contact() {
   return (
     <section className="cta" id="contact">
       <div className="wrap">
-        <p className="eyebrow">Admissions open / 16 seats per cohort</p>
+        <p className="eyebrow eyebrow--light">Admissions open / 16 seats per cohort</p>
         <h2>
-          Come build
-          <br />
-          <em>with us.</em>
+          Come build <em>with us.</em>
         </h2>
         <div className="cta__row">
-          <p className="lede">
-            Visit the lab, meet a mentor and drive a robot before you decide. Seats are limited to
-            sixteen per cohort.
-          </p>
+          <div className="cta__copy">
+            <p className="lede">
+              Visit the lab, meet a mentor and drive a robot before you decide. Seats are limited to
+              sixteen per cohort. We also arrange visits for school and college teams.
+            </p>
+            <dl className="cta__meta">
+              <div>
+                <dt>Email</dt>
+                <dd>
+                  <a href="mailto:contactus@aavishkarlabs.com">contactus@aavishkarlabs.com</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Address</dt>
+                <dd>Coming soon</dd>
+              </div>
+            </dl>
+          </div>
           <div className="cta__actions">
-            <a className="btn btn--light" href="mailto:hello@aavishkarlabs.com?subject=Lab%20tour">
+            <a className="btn btn--light" href="mailto:contactus@aavishkarlabs.com?subject=Lab%20tour">
               Book a lab tour <Arrow />
             </a>
-            <a className="btn btn--ghost" href="mailto:hello@aavishkarlabs.com?subject=Programs">
+            <a className="btn btn--outline-light" href="mailto:contactus@aavishkarlabs.com?subject=Programs">
               Talk to a mentor <Arrow />
             </a>
           </div>
@@ -944,7 +1543,7 @@ function Footer() {
               AAVISHKAR <em>LABS</em>
             </span>
           </div>
-          <p>Robotics, AI, machine learning and deep learning. Taught on the bench, not the slide.</p>
+          <p>Hands-on robotics, AI and deep learning for schools, colleges and curious builders.</p>
         </div>
         <div className="footer__col">
           <h4>Programs</h4>
@@ -955,17 +1554,18 @@ function Footer() {
         </div>
         <div className="footer__col">
           <h4>Institute</h4>
-          <SiteLink to="/#campus">The Floor</SiteLink>
+          <SiteLink to="/#campus">Inside the lab</SiteLink>
           <SiteLink to="/#lab">Simulations</SiteLink>
           <SiteLink to="/curriculum">Curriculum</SiteLink>
+          <SiteLink to="/kits">Kits</SiteLink>
           <SiteLink to="/builds">Student builds</SiteLink>
           <SiteLink to="/contact">Admissions</SiteLink>
         </div>
         <div className="footer__col">
           <h4>Contact</h4>
-          <a href="mailto:hello@aavishkarlabs.com">hello@aavishkarlabs.com</a>
-          <a href="tel:+910000000000">+91 00000 00000</a>
+          <a href="mailto:contactus@aavishkarlabs.com">contactus@aavishkarlabs.com</a>
           <span>Mon–Sat / 09:00–19:00</span>
+          <span>Address / Coming soon</span>
         </div>
       </div>
       <div className="wrap">
@@ -973,11 +1573,428 @@ function Footer() {
           AAVISHKAR
         </div>
       </div>
+      <nav className="wrap footer__legal" aria-label="Legal">
+        <SiteLink to="/privacy">Privacy Policy</SiteLink>
+        <SiteLink to="/terms">Terms &amp; Conditions</SiteLink>
+        <SiteLink to="/refund-policy">Refund &amp; Cancellation</SiteLink>
+        <SiteLink to="/shipping-policy">Shipping &amp; Delivery</SiteLink>
+        <SiteLink to="/contact">Contact Us</SiteLink>
+      </nav>
       <div className="wrap footer__base">
         <span>© {new Date().getFullYear()} AAVISHKAR LABS. All rights reserved.</span>
         <span>Built for builders</span>
       </div>
     </footer>
+  )
+}
+
+/* ---------- legal pages ---------- */
+
+const LEGAL_DATE = '26 December 2026'
+
+const LEGAL_DOCS = {
+  '/privacy': {
+    eyebrow: 'Privacy',
+    title: (
+      <>
+        Privacy <em>Policy</em>
+      </>
+    ),
+    intro:
+      'This Privacy Policy explains how Aavishkar Labs collects, uses, stores and protects your personal data when you use aavishkarlabs.com, contact us, or buy a kit from us. It follows the Information Technology Act, 2000, the rules made under it and the Digital Personal Data Protection Act, 2023, as applicable in India.',
+    sections: [
+      {
+        id: 'information-we-collect',
+        h: '1. Information we collect',
+        p: ['We collect only the data we need to answer you, fulfil your order and run the site:'],
+        list: [
+          'Details you give us: your name, email address, phone number, shipping address and order details when you ask about a kit, place an order or book a lab tour.',
+          'Messages you send us by email or through the contact links on this site.',
+          'Basic technical data that our hosting provider records in standard server logs, such as your IP address, browser type, device type and the time of your visit.',
+        ],
+      },
+      {
+        id: 'how-we-use-it',
+        h: '2. How we use your information',
+        p: ['We use your data to:'],
+        list: [
+          'Confirm, pack, ship and deliver your order, and share tracking details with you.',
+          'Answer your questions about kits, programs and lab tours.',
+          'Process returns, replacements and refunds under our Refund & Cancellation Policy.',
+          'Keep records needed for accounting and to meet our legal duties.',
+          'Protect the site and our users from fraud, misuse and security risks.',
+        ],
+      },
+      {
+        id: 'consent',
+        h: '3. Consent and legal basis',
+        p: [
+          'We collect and use your personal data with your consent, and as needed to fulfil an order you place with us or to meet a legal duty. You can withdraw your consent at any time by writing to contactus@aavishkarlabs.com. Withdrawal does not affect processing we already did, or records we must keep by law.',
+        ],
+      },
+      {
+        id: 'sharing',
+        h: '4. Sharing your data',
+        p: [
+          'We do not sell or rent your personal data. We share it only with service providers who help us complete your order, such as courier and delivery partners and payment providers, and only the details they need. We may also share data when a court, the law or a government authority requires it.',
+        ],
+      },
+      {
+        id: 'payments',
+        h: '5. Payments',
+        p: [
+          'We do not store your full card, UPI or bank account details on this site. Payments are processed by our payment partner, and we receive only the details needed to confirm your payment, such as the amount, date and a reference number.',
+        ],
+      },
+      {
+        id: 'cookies',
+        h: '6. Cookies and third-party services',
+        p: [
+          'This site does not use advertising or tracking cookies. Our hosting and font providers may receive basic technical data that your browser sends to load the page. If we add analytics or other tools later, we will update this policy first.',
+        ],
+      },
+      {
+        id: 'retention',
+        h: '7. How long we keep your data',
+        p: [
+          'We keep your order and contact records only as long as needed to complete your order, honour the refund window and meet tax and other legal duties. After that, we delete or anonymise the data.',
+        ],
+      },
+      {
+        id: 'your-rights',
+        h: '8. Your rights',
+        p: ['You can ask us to:'],
+        list: [
+          'Show you the personal data we hold about you and correct it if it is wrong.',
+          'Delete your personal data where we do not need to keep it by law.',
+          'Withdraw the consent you gave us earlier.',
+          'Register a complaint with us or with the Data Protection Board of India.',
+        ],
+      },
+      {
+        id: 'your-rights-contact',
+        h: '9. How to use your rights',
+        p: [
+          'To use any of these rights, write to contactus@aavishkarlabs.com. We may need to confirm your identity before we act on your request. We reply within 30 days.',
+        ],
+      },
+      {
+        id: 'children',
+        h: '10. Children',
+        p: [
+          'If you are under 18, please use this site and place orders only with the consent and help of your parent or guardian.',
+        ],
+      },
+      {
+        id: 'security',
+        h: '11. Data security',
+        p: [
+          'We use reasonable technical and organisational safeguards to protect your data. No website or transmission method is fully secure, so please share personal details with care.',
+        ],
+      },
+      {
+        id: 'changes',
+        h: '12. Changes to this policy',
+        p: [
+          'We may update this policy from time to time. The latest version is always on this page, with the date it was last updated.',
+        ],
+      },
+      {
+        id: 'contact',
+        h: '13. Contact us',
+        p: [
+          'For any question or request about this policy or your data, write to Aavishkar Labs at contactus@aavishkarlabs.com. Business address: Coming soon (published on our Contact page once finalised).',
+        ],
+      },
+    ],
+  },
+  '/terms': {
+    eyebrow: 'Terms',
+    title: (
+      <>
+        Terms &amp; <em>Conditions</em>
+      </>
+    ),
+    intro:
+      'These Terms & Conditions (the "Terms") govern your use of aavishkarlabs.com and the kits you buy from Aavishkar Labs. By using this site or placing an order, you agree to these Terms, our Privacy Policy, our Refund & Cancellation Policy and our Shipping & Delivery Policy.',
+    sections: [
+      {
+        id: 'about-us',
+        h: '1. About us',
+        p: [
+          'Aavishkar Labs ("we", "us", "our") sells hands-on robotics and AI learning kits and runs training programs. You can reach us at contactus@aavishkarlabs.com. Our business address will be published on this site once finalised.',
+        ],
+      },
+      {
+        id: 'use-of-site',
+        h: '2. Use of this site',
+        p: [
+          'You may use this site and its content for personal, non-commercial learning only. You must not misuse the site, try to break its security, copy it for commercial use, or use its content in a misleading way.',
+          'All text, designs, logos, models, simulations and images on this site belong to Aavishkar Labs or are used with permission.',
+        ],
+      },
+      {
+        id: 'kits-and-prices',
+        h: '3. Kits and prices',
+        p: [
+          'Our kits and their current prices are listed on the Kits page. All prices are in Indian Rupees (INR). The price shown when you place an order is the price that applies to that order.',
+          'Kit contents are being finalised and will be listed on the Kits page. We may change kit contents, prices and offers at any time. Product visuals and descriptions are indicative. When a kit is updated, we may supply a part of equal or better value.',
+        ],
+      },
+      {
+        id: 'orders',
+        h: '4. Orders',
+        p: [
+          'You can place an order by writing to contactus@aavishkarlabs.com. We confirm your order and share payment details by email. An order is a request until we confirm it by email and receive payment.',
+          'We may cancel an order if a kit is unavailable, if a price or description was wrong, or if we suspect fraud. In that case we give you a full refund.',
+        ],
+      },
+      {
+        id: 'payment',
+        h: '5. Payment',
+        p: [
+          'You pay the full price at the time of order through the payment method we share with your order confirmation. Please do not send payment to any other account or person. We are not responsible for payments made outside our confirmed payment details.',
+        ],
+      },
+      {
+        id: 'shipping',
+        h: '6. Shipping and delivery',
+        p: [
+          'Shipping and delivery are governed by our Shipping & Delivery Policy. Every kit includes free shipping across India (PAN India) and delivery within 7 days of order confirmation.',
+        ],
+      },
+      {
+        id: 'refunds',
+        h: '7. Returns and refunds',
+        p: [
+          'Returns, cancellations and refunds are governed by our Refund & Cancellation Policy. Every kit includes a 15-day refund window from the date of delivery.',
+        ],
+      },
+      {
+        id: 'safety',
+        h: '8. Safe use of kits',
+        p: [
+          'Our kits contain electronic parts, tools and small components. Follow the instructions that come with the kit, use tools with care and keep small parts away from young children. Use adult supervision where needed. Kits are for learning and prototyping only, not for medical, safety-critical or industrial use.',
+          'We are not liable for damage, injury or loss caused by misuse, wrong assembly, modification or use outside the instructions.',
+        ],
+      },
+      {
+        id: 'liability',
+        h: '9. Limitation of liability',
+        p: [
+          'To the extent allowed by law, our total liability for any claim about an order is limited to the amount you paid for that order. Nothing in these Terms limits or removes the rights you have as a consumer under the Consumer Protection Act, 2019 or other applicable Indian law.',
+        ],
+      },
+      {
+        id: 'governing-law',
+        h: '10. Governing law and disputes',
+        p: [
+          'These Terms are governed by the laws of India. If you have a complaint, please write to us first so we can try to solve it. Disputes that cannot be solved will be subject to the jurisdiction of the courts that have authority over our registered place of business.',
+        ],
+      },
+      {
+        id: 'grievance',
+        h: '11. Grievance redressal',
+        p: [
+          'Grievance Officer: Aavishkar Labs. Email: contactus@aavishkarlabs.com. We acknowledge every complaint within 48 hours and try to resolve it within 30 days, in line with the Consumer Protection (E-Commerce) Rules, 2020.',
+        ],
+      },
+      {
+        id: 'changes',
+        h: '12. Changes to these Terms',
+        p: [
+          'We may update these Terms from time to time. The latest version is always on this page, with the date it was last updated.',
+        ],
+      },
+      {
+        id: 'contact',
+        h: '13. Contact us',
+        p: ['For any question about these Terms, write to Aavishkar Labs at contactus@aavishkarlabs.com.'],
+      },
+    ],
+  },
+  '/refund-policy': {
+    eyebrow: 'Refunds',
+    title: (
+      <>
+        Refund &amp; <em>Cancellation</em>
+      </>
+    ),
+    intro:
+      'This Refund & Cancellation Policy explains how cancellations, returns and refunds work for kits bought from Aavishkar Labs. It forms part of our Terms & Conditions. Every kit includes a 15-day refund window from the date you receive it.',
+    sections: [
+      {
+        id: 'refund-window',
+        h: '1. 15-day refund window',
+        p: [
+          'Every kit includes a 15-day refund window. You can request a refund within 15 days from the date you receive your kit. Write to contactus@aavishkarlabs.com with your order details and the reason for the refund.',
+        ],
+      },
+      {
+        id: 'cancel-before-dispatch',
+        h: '2. Cancellation before dispatch',
+        p: [
+          'If you cancel an order before it is dispatched, you get a full refund. Write to contactus@aavishkarlabs.com as early as possible with your order details.',
+        ],
+      },
+      {
+        id: 'returning-a-kit',
+        h: '3. Returning a kit',
+        p: [
+          'To return a kit, write to us within the 15-day window. Keep the kit unused, in the original packaging, with all parts and accessories. Wait for our email confirming the return address and method before you send it back. You can also share photos if the kit arrived damaged or with parts missing.',
+        ],
+      },
+      {
+        id: 'damaged-kits',
+        h: '4. Damaged, defective or wrong kits',
+        p: [
+          'If your kit arrives damaged, does not work when built by the instructions, or is not what you ordered, write to us within 15 days of delivery with photos or a short video. We will replace the part or kit, or give you a refund, after we check it.',
+        ],
+      },
+      {
+        id: 'exclusions',
+        h: '5. When a refund can be refused',
+        p: ['We may refuse a refund if:'],
+        list: [
+          'The request is made after the 15-day window.',
+          'The kit is used, damaged by misuse, wrong assembly, water, fire or modification, or has missing parts.',
+          'The kit is not in its original packaging.',
+          'The damage happened after delivery and was not reported within the window.',
+        ],
+      },
+      {
+        id: 'how-refunds-are-paid',
+        h: '6. How refunds are paid',
+        p: [
+          'After we approve your refund, we send it to the same account or payment method you used to pay, within 7 working days. For cash or bank payments we may ask for your bank details to process the refund. If you paid by UPI or card, the refund goes back to that UPI ID or card.',
+          'Every kit ships free across India, so no shipping charge applies to your order.',
+        ],
+      },
+      {
+        id: 'orders-we-cancel',
+        h: '7. Refunds for orders we cancel',
+        p: [
+          'If we cancel your order because a kit is unavailable, priced wrongly or we suspect fraud, we give you a full refund within 7 working days.',
+        ],
+      },
+      {
+        id: 'contact',
+        h: '8. Contact for refunds',
+        p: [
+          'Email contactus@aavishkarlabs.com with the subject "Refund request". We acknowledge every request within 48 hours and try to resolve it within 30 days, in line with the Consumer Protection (E-Commerce) Rules, 2020.',
+        ],
+      },
+    ],
+  },
+  '/shipping-policy': {
+    eyebrow: 'Shipping',
+    title: (
+      <>
+        Shipping &amp; <em>Delivery</em>
+      </>
+    ),
+    intro:
+      'This Shipping & Delivery Policy explains how Aavishkar Labs packs, ships and delivers kits across India. It forms part of our Terms & Conditions. Every kit we sell ships free across India and is delivered within 7 days of order confirmation.',
+    sections: [
+      {
+        id: 'where-we-ship',
+        h: '1. Where we ship',
+        p: ['We ship kits across India (PAN India). At present we do not ship outside India.'],
+      },
+      {
+        id: 'free-shipping',
+        h: '2. Free shipping PAN India',
+        p: [
+          'Every kit includes free shipping to every PIN code in India. This applies to all six kits, from the Start Kit (₹5,000) to the Mr. Robot Kit (₹35,000). No shipping charge applies to any kit order.',
+        ],
+      },
+      {
+        id: 'delivery-time',
+        h: '3. 7-day delivery',
+        p: [
+          'Every kit is delivered within 7 days of order confirmation. If a courier delay, weather, public holiday or another event outside our control delays your order, we keep you informed by email.',
+        ],
+      },
+      {
+        id: 'dispatch-time',
+        h: '4. Dispatch and tracking',
+        p: [
+          'We pack and dispatch kits from our lab after we confirm your order and receive payment. When your order is dispatched, we share the courier name and tracking details with you by email.',
+        ],
+      },
+      {
+        id: 'address',
+        h: '5. Address and contact details',
+        p: [
+          'Please give a full address with your PIN code and a working phone number. Check your details before you confirm the order. We are not responsible for a delay or failed delivery caused by a wrong or incomplete address, or if nobody is available to receive the parcel.',
+        ],
+      },
+      {
+        id: 'receiving',
+        h: '6. When your kit arrives',
+        p: [
+          'Check the parcel when it arrives. If the box is damaged or open, tell the delivery person and write to us within 15 days of delivery with photos. We will replace the part or kit, or refund it, under our Refund & Cancellation Policy.',
+        ],
+      },
+      {
+        id: 'contact',
+        h: '7. Contact us',
+        p: [
+          'For any question about your delivery, write to contactus@aavishkarlabs.com with your order details. We acknowledge every message within 48 hours.',
+        ],
+      },
+    ],
+  },
+}
+
+function Legal({ doc }) {
+  return (
+    <div className="page">
+      <section className="section legal">
+        <div className="wrap">
+          <Reveal>
+            <header className="legal__head">
+              <p className="eyebrow">Legal / {doc.eyebrow}</p>
+              <h1>{doc.title}</h1>
+              <p className="legal__updated">Last updated / {LEGAL_DATE}</p>
+            </header>
+          </Reveal>
+          <div className="legal__layout">
+            <nav className="legal__toc" aria-label="On this page">
+              <span className="label">On this page</span>
+              {doc.sections.map((s) => (
+                <a key={s.id} href={`#${s.id}`}>
+                  <span>{s.h.split('.')[0].padStart(2, '0')}</span>
+                  {s.h.replace(/^\d+\.\s*/, '')}
+                </a>
+              ))}
+            </nav>
+            <Reveal delay={40}>
+              <p className="legal__intro">{doc.intro}</p>
+              {doc.sections.map((s) => (
+                <section key={s.id} id={s.id} className="legal__sec">
+                  <h2>{s.h}</h2>
+                  {s.p.map((para, i) => (
+                    <p key={i}>{para}</p>
+                  ))}
+                  {s.list && (
+                    <ul>
+                      {s.list.map((li, i) => (
+                        <li key={i}>{li}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+              <div className="legal__contact">
+                <span className="label">Questions about this policy</span>
+                <a href="mailto:contactus@aavishkarlabs.com">contactus@aavishkarlabs.com</a>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    </div>
   )
 }
 
@@ -1008,7 +2025,11 @@ export default function App() {
       setTick((t) => t + 1)
     }
     window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
+    window.addEventListener('hashchange', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      window.removeEventListener('hashchange', onPop)
+    }
   }, [])
 
   useEffect(() => {
@@ -1039,6 +2060,7 @@ export default function App() {
   return (
     <RouterContext.Provider value={router}>
       <div className="progress" style={{ width: `${progress}%` }} />
+      <Topbar />
       <Nav />
       <main key={path}>
         {path === '/' && (
@@ -1046,12 +2068,21 @@ export default function App() {
             <Hero />
             <Ticker />
             <CampusExplorer />
+            <Programs />
+            <Institutes />
             <Lab />
+            <KitsTeaser />
+            <Contact />
           </>
         )}
         {path === '/programs' && (
           <div className="page">
             <Programs />
+          </div>
+        )}
+        {path === '/kits' && (
+          <div className="page">
+            <Kits />
           </div>
         )}
         {path === '/curriculum' && (
@@ -1071,6 +2102,7 @@ export default function App() {
             <Contact />
           </div>
         )}
+        {LEGAL_DOCS[path] && <Legal doc={LEGAL_DOCS[path]} />}
       </main>
       <Footer />
     </RouterContext.Provider>
